@@ -1,9 +1,12 @@
 # PyNWB Changelog
 
-## Upcoming
+## PyNWB 4.2.1 (Upcoming)
 
 ### Added
 - Warn when writing, exporting, or reading an NWB file with an unreleased core schema version, except for `2.6.0-alpha`, which was used by the 2.6.0 release. @Kulraj69 [#1837](https://github.com/NeurodataWithoutBorders/pynwb/issues/1837)
+
+### Fixed
+- Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
 
 ## PyNWB 4.2.0 (September 2, 2026)
 
