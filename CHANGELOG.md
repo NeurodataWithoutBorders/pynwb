@@ -1,8 +1,9 @@
 # PyNWB Changelog
 
-## Upcoming
+## PyNWB 4.2.1 (Upcoming)
 
 ### Fixed
+- Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
 - Fixed `TimeIntervals.get_starting_time` and `get_duration` returning NaN whenever a time column contained NaN values. NaN values are now ignored when calculating the observed interval span. @AtomicGlance [#2255](https://github.com/NeurodataWithoutBorders/pynwb/pull/2255)
 
 ## PyNWB 4.2.0 (September 2, 2026)
