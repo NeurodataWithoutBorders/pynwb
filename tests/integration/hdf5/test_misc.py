@@ -133,6 +133,23 @@ class TestUnitsWaveformsOnlyIO(AcquisitionH5IOMixin, TestCase):
                 unit = unit.decode('utf-8')
             self.assertEqual(unit, 'volts')
 
+    def test_waveforms_structure(self):
+        """ Test the structure of the doubly indexed waveforms column when only waveforms are written """
+        ut = self.roundtripContainer()
+        waveforms_index_index = ut['waveforms']
+        waveforms_index = waveforms_index_index.target
+        waveforms = waveforms_index.target
+
+        # each unit has 3 spike events, one per spike time
+        np.testing.assert_array_equal(waveforms_index_index.data[:], [3, 6])
+        # each spike event has 2 waveforms, one per electrode
+        np.testing.assert_array_equal(waveforms_index.data[:], [2, 4, 6, 8, 10, 12])
+        # the waveforms dataset itself is 2-D, (num_waveforms, num_samples)
+        np.testing.assert_array_equal(waveforms.data[:], np.tile([1, 2, 3], (12, 1)))
+
+        for unit in (0, 1):
+            self.assertEqual([len(spike_event) for spike_event in waveforms_index_index[unit]], [2, 2, 2])
+
 
 class TestUnitsCustomWaveformUnitIO(AcquisitionH5IOMixin, TestCase):
     """Test roundtripping a waveform unit other than the default 'volts'."""
