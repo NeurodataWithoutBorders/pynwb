@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed `pynwb.validate(io=...)` validating against the namespaces loaded by the io instead of the namespaces cached in the file. @h-mayorquin [#2268](https://github.com/NeurodataWithoutBorders/pynwb/pull/2268)
+- Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
 
 ## PyNWB 4.2.0 (September 2, 2026)
 
