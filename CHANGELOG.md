@@ -3,7 +3,7 @@
 ## PyNWB 4.2.1 (Upcoming)
 
 ### Changed
-- Updated the `zarr` extra to use Zarr 3 on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
+- Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
 - Fixed `read_nwb` to select `NWBZarrV2IO` for legacy Zarr 2 files. @h-mayorquin [#2280](https://github.com/NeurodataWithoutBorders/pynwb/pull/2280)
