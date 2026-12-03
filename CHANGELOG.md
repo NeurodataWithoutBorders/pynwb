@@ -8,6 +8,7 @@
 ### Fixed
 - Fixed `read_nwb` to select `NWBZarrV2IO` for legacy Zarr 2 files. @h-mayorquin [#2280](https://github.com/NeurodataWithoutBorders/pynwb/pull/2280)
 - Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
+- Fixed the `Units` waveforms test fixtures, which labelled the dimensions of the 3-D `add_unit` waveforms input as `(num_electrodes, num_spikes, num_samples)` when `add_unit` reads them as `(num_spikes, num_electrodes, num_samples)`, and so encoded a number of spike events that disagreed with the unit's `spike_times`. Added `test_waveforms_structure` to `TestUnitsIO` and `TestUnitsWaveformsOnlyIO`, asserting `waveforms_index_index`, `waveforms_index`, and the 2-D `waveforms` dataset after a roundtrip. @adityasingh2400 [#2240](https://github.com/NeurodataWithoutBorders/pynwb/pull/2240)
 
 ## PyNWB 4.2.0 (September 2, 2026)
 
