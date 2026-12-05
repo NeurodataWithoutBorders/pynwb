@@ -2,6 +2,8 @@
 
 ## PyNWB 4.2.1 (Upcoming)
 
+### Added
+- Warn when writing, exporting, or reading an NWB file with an unreleased core schema version, except for `2.6.0-alpha`, which was used by the 2.6.0 release. @Kulraj69 [#1837](https://github.com/NeurodataWithoutBorders/pynwb/issues/1837)
 ### Changed
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
