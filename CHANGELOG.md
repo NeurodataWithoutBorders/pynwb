@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed `PlaneSegmentation.pixel_to_image` sizing the image by the number of pixels in the mask, which raised an `IndexError` for most masks. Added an optional `image_shape` argument. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed

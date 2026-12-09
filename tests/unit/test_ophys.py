@@ -734,10 +734,25 @@ class PlaneSegmentationConstructor(TestCase):
 
         _, _, pS = self.create_basic_plane_segmentation()
 
-        img_mask = pS.pixel_to_image(pixel_mask)
+        img_mask = pS.pixel_to_image(pixel_mask, image_shape=(3, 3))
         np.testing.assert_allclose(img_mask, np.asarray([[1, 2, 2.0],
                                                          [0, 0, 0.0],
                                                          [0, 0, 0.0]]))
+
+    def test_conversion_of_2d_pixel_mask_to_image_mask_shape(self):
+        """The image mask holds pixels beyond the number of pixels of the mask."""
+        pixel_mask = [[4, 1, 0.5], [2, 3, 1.0]]
+
+        _, _, pS = self.create_basic_plane_segmentation()
+
+        img_mask = pS.pixel_to_image(pixel_mask)
+        self.assertEqual(img_mask.shape, (4, 5))
+        self.assertEqual(img_mask[1, 4], 0.5)
+        self.assertEqual(img_mask[3, 2], 1.0)
+
+        img_mask = pS.pixel_to_image(pixel_mask, image_shape=(8, 6))
+        self.assertEqual(img_mask.shape, (8, 6))
+        self.assertEqual(img_mask.sum(), 1.5)
 
     def test_conversion_of_2d_image_mask_to_pixel_mask(self):
         image_mask = np.asarray([[1.0, 0.0, 0.0],
