@@ -256,6 +256,11 @@ class Units(DynamicTable):
         if in_interval is None:
             return np.asarray(self['spike_times'][index])
         else:
+            if index < 0:
+                # the start of the unit is read at index - 1, so a negative index must be made positive first
+                if index < -len(self):
+                    raise IndexError("index %d is out of range for Units table of length %d" % (index, len(self)))
+                index += len(self)
             st = self['spike_times']
             unit_start = 0 if index == 0 else st.data[index - 1]
             unit_stop = st.data[index]
