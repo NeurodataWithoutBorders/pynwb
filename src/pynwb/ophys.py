@@ -408,6 +408,9 @@ class PlaneSegmentation(DynamicTable):
             imaging plane. If None, the image mask is just large enough to hold the pixels of the mask.
         """
         npmask = np.asarray(pixel_mask)
+        if npmask.dtype.names is not None:
+            # a pixel mask read from a file is a compound array with fields x, y, and weight
+            npmask = np.column_stack([npmask[name] for name in npmask.dtype.names])
         x_coords = npmask[:, 0].astype(np.int32)
         y_coords = npmask[:, 1].astype(np.int32)
         weights = npmask[:, -1]
