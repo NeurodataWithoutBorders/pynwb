@@ -231,8 +231,11 @@ class TimeSeries(NWBDataInterface):
                 self._error_on_new_warn_on_construct(
                     error_msg='Rate must not be a negative value.'
                 )
-            elif self.rate == 0.0 and get_data_shape(data)[0] > 1:
-                warn('Timeseries has a rate of 0.0 Hz, but the length of the data is greater than 1.')
+            elif self.rate == 0.0:
+                data_shape = get_data_shape(data)
+                # the length of data is not known, e.g., for a DataChunkIterator over a generator
+                if data_shape is not None and data_shape[0] is not None and data_shape[0] > 1:
+                    warn('Timeseries has a rate of 0.0 Hz, but the length of the data is greater than 1.')
             if self.starting_time is None:  # override default if rate is provided but not starting time
                 self.starting_time = 0.0
             self.starting_time_unit = self.__time_unit
