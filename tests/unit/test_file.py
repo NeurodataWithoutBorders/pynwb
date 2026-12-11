@@ -101,6 +101,20 @@ class NWBFileTest(TestCase):
         with self.assertRaises(IndexError):
             nwbfile.create_electrode_table_region(list(range(6)), 'test')
 
+    def test_create_electrode_table_region_slice(self):
+        """Test that a slice selects the electrodes in its range."""
+        nwbfile = NWBFile('a', 'b', datetime.now(tzlocal()))
+        device = nwbfile.create_device('a')
+        elecgrp = nwbfile.create_electrode_group('a', 'b', device=device, location='a')
+        for i in range(4):
+            nwbfile.add_electrode(location='a', group=elecgrp, id=i)
+        region = nwbfile.create_electrode_table_region(slice(1, 3), 'test')
+        self.assertListEqual(list(region.data), [1, 2])
+        region = nwbfile.create_electrode_table_region(slice(None), 'test')
+        self.assertListEqual(list(region.data), [0, 1, 2, 3])
+        with self.assertRaises(IndexError):
+            nwbfile.create_electrode_table_region(slice(0, 6), 'test')
+
     def test_access_group_after_io(self):
         """
         Motivated by #739
