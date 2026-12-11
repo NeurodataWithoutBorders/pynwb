@@ -171,6 +171,14 @@ class SpikeEventSeriesConstructor(TestCase):
         np.testing.assert_array_equal(sES.data, data)
         np.testing.assert_array_equal(sES.timestamps, timestamps)
 
+    def test_init_2d_no_dimensions_warning(self):
+        """Test that 2D data, with shape (num_events, num_samples), is not checked against the electrodes."""
+        table, region = self._create_table_and_region()
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            SpikeEventSeries(name='test_sES', data=np.ones((3, 5)), timestamps=np.arange(3), electrodes=region)
+        self.assertEqual(len(w), 0)
+
     def test_init_no_rate(self):
         table, region = self._create_table_and_region()
         data = ((1, 1, 1), (2, 2, 2))
