@@ -6,6 +6,7 @@
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
+- Fixed `TimeSeries` raising a `TypeError` when `rate` is 0 and the length of `data` is not known, e.g., for a `DataChunkIterator` over a generator. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
 - Fixed `NWBFile.create_electrode_table_region` raising a `TypeError` when `region` is a `slice`. @AxelNoun [#2288](https://github.com/NeurodataWithoutBorders/pynwb/pull/2288)
 - Fixed `Units.get_unit_spike_times` raising an `IndexError` for a negative index that selects the first unit, with or without `in_interval`. @AxelNoun [#2290](https://github.com/NeurodataWithoutBorders/pynwb/pull/2290)
 - Fixed `pynwb.validate(io=...)` validating against the namespaces loaded by the io instead of the namespaces cached in the file. @h-mayorquin [#2268](https://github.com/NeurodataWithoutBorders/pynwb/pull/2268)

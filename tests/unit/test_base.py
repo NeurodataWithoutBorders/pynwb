@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 from numpy.testing import assert_array_equal
 
@@ -431,6 +433,14 @@ class TestTimeSeries(TestCase):
         with self.assertWarnsWith(UserWarning,
                                   'Timeseries has a rate of 0.0 Hz, but the length of the data is greater than 1.'):
             TimeSeries(name='test_ts1', data=[1, 2, 3], unit='volts', rate=0.0)
+
+    def test_zero_rate_unknown_data_length(self):
+        """Test that a zero rate does not fail when the length of data is not known."""
+        data = DataChunkIterator(data=(i for i in range(3)))
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            ts = TimeSeries(name='test_ts', data=data, unit='volts', rate=0.0)
+        self.assertEqual(ts.rate, 0.0)
 
     def test_file_with_non_positive_rate_in_construct_mode(self):
         """Test that UserWarning is raised when rate is 0 or negative
