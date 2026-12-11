@@ -150,7 +150,7 @@ class ElectricalSeries(TimeSeries):
         if (
             data_shape is not None
             and n_electrodes is not None
-            and len(data_shape) == 2
+            and len(data_shape) >= 2  # the second dimension is num_channels for 2D and 3D data
             and data_shape[1] != n_electrodes
         ):
             if data_shape[0] == n_electrodes:
