@@ -6,7 +6,7 @@
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
-- Fixed `ElectricalSeries` not warning when the second dimension of 3D `data` does not match the number of electrodes. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+- Fixed `ElectricalSeries` not warning when the second dimension of 3D `data` does not match the number of electrodes. @AxelNoun [#2293](https://github.com/NeurodataWithoutBorders/pynwb/pull/2293)
 - Fixed `NWBFile.create_electrode_table_region` raising a `TypeError` when `region` is a `slice`. @AxelNoun [#2288](https://github.com/NeurodataWithoutBorders/pynwb/pull/2288)
 - Fixed `Units.get_unit_spike_times` raising an `IndexError` for a negative index that selects the first unit, with or without `in_interval`. @AxelNoun [#2290](https://github.com/NeurodataWithoutBorders/pynwb/pull/2290)
 - Fixed `pynwb.validate(io=...)` validating against the namespaces loaded by the io instead of the namespaces cached in the file. @h-mayorquin [#2268](https://github.com/NeurodataWithoutBorders/pynwb/pull/2268)
