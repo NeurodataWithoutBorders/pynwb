@@ -88,11 +88,8 @@ def __get_resources() -> dict:
 # a global type map
 global __TYPE_MAP
 
-__ns_catalog = NamespaceCatalog(NWBGroupSpec, NWBDatasetSpec, NWBNamespace, core_namespaces=[CORE_NAMESPACE])
-
-hdmf_typemap = hdmf.common.get_type_map()
-__TYPE_MAP = TypeMap(__ns_catalog)
-__TYPE_MAP.merge(hdmf_typemap, ns_catalog=True)
+__TYPE_MAP = None
+hdmf_typemap = hdmf.common.get_type_map(copy=False)
 
 # load the core namespace, i.e. base NWB specification
 __resources = __get_resources()
@@ -181,6 +178,14 @@ def clear_cache_dir():
     except (OSError, PermissionError) as e:
         warn(f'Could not clear cache directory: {e}', UserWarning)
 
+def __init_type_map():
+    """Initialize __TYPE_MAP with the NWB namespace catalog merged with hdmf-common."""
+    ns_catalog = NamespaceCatalog(NWBGroupSpec, NWBDatasetSpec, NWBNamespace, core_namespaces=[CORE_NAMESPACE])
+    type_map = TypeMap(ns_catalog)
+    type_map.merge(hdmf_typemap, ns_catalog=True)
+    return type_map
+
+
 def __load_core_namespace(final:bool=False):
     """
     Load the core namespace into __TYPE_MAP,
@@ -207,6 +212,8 @@ def __load_core_namespace(final:bool=False):
 
     # otherwise make a new one and cache it
     elif os.path.exists(__resources['namespace_path']):
+        if __TYPE_MAP is None:
+            __TYPE_MAP = __init_type_map()
         load_namespaces(__resources['namespace_path'])
 
         # cache the loaded namespace if caching is not disabled
@@ -222,6 +229,8 @@ def __load_core_namespace(final:bool=False):
         try:
             __clone_submodules()
         except (FileNotFoundError, OSError, RuntimeError) as e:  # pragma: no cover
+            if __TYPE_MAP is None:
+                __TYPE_MAP = __init_type_map()
             if 'core' not in available_namespaces():
                 warn(
                     "'core' is not a registered namespace. If you installed PyNWB locally using a git clone, "
@@ -232,6 +241,8 @@ def __load_core_namespace(final:bool=False):
                 )
         if not final:
             __load_core_namespace(final=True)
+        elif __TYPE_MAP is None:  # pragma: no cover
+            __TYPE_MAP = __init_type_map()
 __load_core_namespace()
 
 
