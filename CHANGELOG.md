@@ -3,6 +3,7 @@
 ## PyNWB 4.2.1 (Upcoming)
 
 ### Changed
+- Avoided redundant `TypeMap` creation and copying during `import pynwb` (skipping throwaway `TypeMap` construction on cache hits, reading `hdmf_typemap` without deepcopy, and lazily initializing `pynwb.legacy`'s `TypeMap`). @h0kazaki [#2296](https://github.com/NeurodataWithoutBorders/pynwb/pull/2296)
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
