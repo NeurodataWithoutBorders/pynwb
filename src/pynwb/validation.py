@@ -26,7 +26,7 @@ def _open_backend_io(
     path: str, *, backend_kwargs: Optional[dict] = None, manager: Optional[BuildManager] = None
 ) -> HDMFIO:
     # Open an HDMFIO for `path`. `backend_kwargs` may contain open options for any backend
-    # (e.g., `driver` for HDF5, `storage_options` for Zarr). This helper resolves the backend
+    # (e.g., `driver` and `aws_region` for HDF5). This helper resolves the backend
     # via _get_backend and keeps only the options that the constructor of that backend declares,
     # so no backend is special-cased here. Keys whose value is None are dropped, so callers can
     # include all keys unconditionally.
@@ -46,7 +46,6 @@ def get_cached_namespaces_to_validate(
     path: Optional[str] = None,
     driver: Optional[str] = None,
     aws_region: Optional[str] = None,
-    storage_options: Optional[dict] = None,
     io: Optional[HDMFIO] = None,
 ) -> Tuple[List[str], BuildManager, Dict[str, str]]:
     """
@@ -87,7 +86,6 @@ def get_cached_namespaces_to_validate(
             backend_kwargs={
                 "driver": driver,
                 "aws_region": aws_region,
-                "storage_options": storage_options,
             },
         )
         namespace_dependencies = opened_io.load_namespaces_io(namespace_catalog=catalog)
@@ -154,12 +152,6 @@ def get_cached_namespaces_to_validate(
         "doc": "AWS region to use when opening the HDF5 file with the ros3 driver.",
         "default": None,
     },
-    {
-        "name": "storage_options",
-        "type": dict,
-        "doc": "Zarr storage options for remote stores (used by the Zarr backend).",
-        "default": None,
-    },
     returns="Validation errors in the file.",
     rtype=list,
     is_method=False,
@@ -173,8 +165,8 @@ def validate(**kwargs):
     compliance with the schema and compliance of data with NWB best practices.
     """
 
-    io, path, use_cached_namespaces, namespace, verbose, driver, aws_region, storage_options = getargs(
-        "io", "path", "use_cached_namespaces", "namespace", "verbose", "driver", "aws_region", "storage_options", kwargs
+    io, path, use_cached_namespaces, namespace, verbose, driver, aws_region = getargs(
+        "io", "path", "use_cached_namespaces", "namespace", "verbose", "driver", "aws_region", kwargs
     )
     assert io != path, "Both 'io' and 'path' were specified! Please choose only one."
     path = str(path) if isinstance(path, Path) else path
@@ -188,7 +180,6 @@ def validate(**kwargs):
             path=path,
             driver=driver,
             aws_region=aws_region,
-            storage_options=storage_options,
             io=io,
         )
 
@@ -213,7 +204,6 @@ def validate(**kwargs):
             backend_kwargs={
                 "driver": driver,
                 "aws_region": aws_region,
-                "storage_options": storage_options,
                 "load_namespaces": False if not use_cached_namespaces else None,
             },
             manager=manager,
