@@ -16,9 +16,9 @@ from pynwb.spec import NWBDatasetSpec, NWBGroupSpec, NWBNamespace
 __all__ = ["validate", "get_cached_namespaces_to_validate"]
 
 
-def _validate_helper(io: HDMFIO, namespace: str = CORE_NAMESPACE) -> list:
+def _validate_helper(io: HDMFIO, namespace_catalog: NamespaceCatalog, namespace: str = CORE_NAMESPACE) -> list:
     builder = io.read_builder()
-    validator = ValidatorMap(io.manager.namespace_catalog.get_namespace(name=namespace))
+    validator = ValidatorMap(namespace_catalog.get_namespace(name=namespace))
     return validator.validate(builder)
 
 
@@ -236,7 +236,8 @@ def validate(**kwargs):
                 f"{namespaces_to_validate} is present.",
             )
 
-    # validate against namespaces
+    # validate against namespaces, using the cached namespaces even when the io loaded different ones
+    namespace_catalog = manager.namespace_catalog if manager is not None else io.manager.namespace_catalog
     validation_errors = []
     for validation_namespace in namespaces_to_validate:
         if verbose:
@@ -244,7 +245,9 @@ def validate(**kwargs):
                 f"Validating {f'{path} ' if path is not None else ''}against "
                 f"{namespace_message} using namespace '{validation_namespace}'."
             )
-        validation_errors += _validate_helper(io=io, namespace=validation_namespace)
+        validation_errors += _validate_helper(
+            io=io, namespace_catalog=namespace_catalog, namespace=validation_namespace
+        )
 
     if path is not None:
         io.close()  # close the io object if it was created within this function, otherwise leave as is
