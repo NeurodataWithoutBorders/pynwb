@@ -150,8 +150,10 @@ class ElectricalSeries(TimeSeries):
         if (
             data_shape is not None
             and n_electrodes is not None
-            and len(data_shape) == 2
+            and len(data_shape) >= 2  # the second dimension is num_channels for 2D and 3D data
             and data_shape[1] != n_electrodes
+            # 2D SpikeEventSeries data is (num_events, num_samples), so it has no channel dimension
+            and not (isinstance(self, SpikeEventSeries) and len(data_shape) == 2)
         ):
             if data_shape[0] == n_electrodes:
                 warnings.warn("%s '%s': The second dimension of data does not match the length of electrodes, "
