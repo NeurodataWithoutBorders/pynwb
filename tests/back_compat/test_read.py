@@ -219,9 +219,12 @@ class TestReadOldVersions(TestCase):
 
             with self.get_io(f) as io:
                 read_nwbfile = io.read()
-                bands = read_nwbfile.processing['test_mod']['LFPSpectralAnalysis'].bands
+                series = read_nwbfile.processing['test_mod']['LFPSpectralAnalysis']
+                bands = series.bands
                 assert isinstance(bands, DynamicTable)
                 assert not isinstance(bands, FrequencyBandsTable)
+                with self.assertRaisesRegex(TypeError, 'legacy.*FrequencyBandsTable'):
+                    series.add_band(band_name='new', band_limits=[2., 3.])
                 assert bands.colnames == ('freq',)
                 assert len(bands) == 3
 

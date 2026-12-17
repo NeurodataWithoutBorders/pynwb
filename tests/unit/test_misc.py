@@ -147,7 +147,7 @@ class DecompositionSeriesConstructor(TestCase):
 
     def test_init_rejects_legacy_dynamic_table(self):
         bands = DynamicTable(name='bands', description='legacy bands table')
-        with self.assertRaises(TypeError):
+        with self.assertRaisesRegex(TypeError, 'FrequencyBandsTable.*legacy'):
             DecompositionSeries(name='LFPSpectralAnalysis',
                                 description='my description',
                                 data=np.ones((3, 3, 3)),
