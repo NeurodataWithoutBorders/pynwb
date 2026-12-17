@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 import pandas as pd
 
@@ -18,6 +19,18 @@ from pynwb.epoch import TimeIntervals
 from pynwb.ecephys import ElectricalSeries, ElectrodesTable
 from pynwb.io.utils import parse_date
 from pynwb.testing import TestCase, remove_test_file
+
+
+def test_electrodes_table_requires_required_columns():
+    """A plain DynamicTable passed as electrodes must carry the required columns."""
+    electrodes = DynamicTable(name='electrodes', description='desc')
+    electrodes.add_column(name='a', description='col desc')
+    electrodes.add_row(a=1)
+
+    msg = "The electrodes table is missing the required column"
+    with pytest.raises(ValueError, match=msg):
+        NWBFile(session_description='ADDME', identifier='ADDME',
+                session_start_time=datetime.now(tzlocal()), electrodes=electrodes)
 
 
 class NWBFileTest(TestCase):

@@ -567,6 +567,21 @@ class NWBFile(MultiContainerInterface, HERDManager):
             setattr(self, key, val)
 
         self.__obj = None
+        self.__check_electrodes_columns()
+
+    def __check_electrodes_columns(self):
+        """Check that a plain DynamicTable used as the electrodes table has the required columns."""
+        if self._in_construct_mode or self.electrodes is None:
+            return
+        if isinstance(self.electrodes, ElectrodesTable):
+            return
+        required = [col['name'] for col in ElectrodesTable.__columns__ if col.get('required', False)]
+        missing = [name for name in required if name not in self.electrodes.colnames]
+        if missing:
+            msg = ('The electrodes table is missing the required column(s): %s. '
+                   'Create the table with pynwb.ecephys.ElectrodesTable, which adds them, '
+                   'or add them with DynamicTable.add_column.' % ', '.join(missing))
+            raise ValueError(msg)
 
     def all_children(self):
         stack = [self]
