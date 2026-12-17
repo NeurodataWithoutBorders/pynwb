@@ -83,6 +83,13 @@ class TimeIntervalsTest(TestCase):
         row = epochs[0]
         self.assertEqual(row.loc[0]['tags'], ['tag1', 'tag2', 'tag3'])
 
+    def test_add_interval_tags_string_empty_items(self):
+        """Test that empty items of a comma-separated string are not added as tags"""
+        epochs = TimeIntervals(name='test_epochs')
+        epochs.add_interval(start_time=10.0, stop_time=20.0, tags='tag1, , tag2,')
+        row = epochs[0]
+        self.assertEqual(row.loc[0]['tags'], ['tag1', 'tag2'])
+
     def test_add_interval_tags_list(self):
         """Test adding interval with tags as list"""
         epochs = TimeIntervals(name='test_epochs')

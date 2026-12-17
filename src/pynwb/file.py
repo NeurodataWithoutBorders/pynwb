@@ -702,6 +702,9 @@ class NWBFile(MultiContainerInterface, HERDManager):
             msg = "no electrodes available. add electrodes before creating a region"
             raise RuntimeError(msg)
         region = getargs('region', kwargs)
+        if isinstance(region, slice):
+            # DynamicTable.create_region checks the bounds of the slice and converts it to a list of indices
+            return self.electrodes.create_region(**kwargs)
         for idx in region:
             if idx < 0 or idx >= len(self.electrodes):
                 raise IndexError('The index ' + str(idx) +

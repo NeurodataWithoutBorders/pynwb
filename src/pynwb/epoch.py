@@ -48,7 +48,7 @@ class TimeIntervals(DynamicTable):
         rkwargs = dict(kwargs)
         if tags is not None:
             if isinstance(tags, str):
-                tags = [s.strip() for s in tags.split(",") if not s.isspace()]
+                tags = [s.strip() for s in tags.split(",") if s.strip()]
             rkwargs['tags'] = tags
         if not (timeseries is None or (isinstance(timeseries, (tuple, list)) and len(timeseries) == 0)):
             if isinstance(timeseries, TimeSeries):

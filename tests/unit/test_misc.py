@@ -266,6 +266,24 @@ class UnitsTests(TestCase):
         np.testing.assert_array_equal(ut.get_unit_spike_times(0, (.5, 3)), [1, 2])
         np.testing.assert_array_equal(ut.get_unit_spike_times(0, (-.5, 1.1)), [0, 1])
 
+    def test_get_spike_times_negative_index_interval(self):
+        ut = Units()
+        ut.add_unit(spike_times=[0, 1, 2])
+        ut.add_unit(spike_times=[3, 4, 5])
+        np.testing.assert_array_equal(ut.get_unit_spike_times(-2, (-1, 10)), [0, 1, 2])
+        np.testing.assert_array_equal(ut.get_unit_spike_times(-1, (3.5, 10)), [4, 5])
+        with self.assertRaises(IndexError):
+            ut.get_unit_spike_times(-3, (-1, 10))
+
+    def test_get_spike_times_negative_index(self):
+        ut = Units()
+        ut.add_unit(spike_times=[0, 1, 2])
+        ut.add_unit(spike_times=[3, 4, 5])
+        np.testing.assert_array_equal(ut.get_unit_spike_times(-2), [0, 1, 2])
+        np.testing.assert_array_equal(ut.get_unit_spike_times(-1), [3, 4, 5])
+        with self.assertRaises(IndexError):
+            ut.get_unit_spike_times(-3)
+
     def test_get_spike_times_multi(self):
         ut = Units()
         ut.add_unit(spike_times=[0, 1, 2])
