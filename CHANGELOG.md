@@ -6,10 +6,14 @@
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
+- Fixed `ElectricalSeries` not warning when the second dimension of 3D `data` does not match the number of electrodes. @AxelNoun [#2293](https://github.com/NeurodataWithoutBorders/pynwb/pull/2293)
 - Fixed `NWBFile.create_electrode_table_region` raising a `TypeError` when `region` is a `slice`. @AxelNoun [#2288](https://github.com/NeurodataWithoutBorders/pynwb/pull/2288)
+- Fixed `Units.get_unit_spike_times` raising an `IndexError` for a negative index that selects the first unit, with or without `in_interval`. @AxelNoun [#2290](https://github.com/NeurodataWithoutBorders/pynwb/pull/2290)
+- Fixed `pynwb.validate(io=...)` validating against the namespaces loaded by the io instead of the namespaces cached in the file. @h-mayorquin [#2268](https://github.com/NeurodataWithoutBorders/pynwb/pull/2268)
 - Fixed `TimeIntervals.add_interval` adding an empty tag for each empty item of a comma-separated `tags` string, e.g., `"a, b,"`. @AxelNoun [#2291](https://github.com/NeurodataWithoutBorders/pynwb/pull/2291)
 - Fixed `read_nwb` to select `NWBZarrV2IO` for legacy Zarr 2 files. @h-mayorquin [#2280](https://github.com/NeurodataWithoutBorders/pynwb/pull/2280)
 - Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
+- Fixed `pynwb.validate(path=...)` raising `TypeError` on Zarr files because HDF5-specific arguments were passed to `NWBZarrIO`. @h-mayorquin [#2187](https://github.com/NeurodataWithoutBorders/pynwb/pull/2187)
 - Fixed the `Units` waveforms test fixtures, which labelled the dimensions of the 3-D `add_unit` waveforms input as `(num_electrodes, num_spikes, num_samples)` when `add_unit` reads them as `(num_spikes, num_electrodes, num_samples)`, and so encoded a number of spike events that disagreed with the unit's `spike_times`. Added `test_waveforms_structure` to `TestUnitsIO` and `TestUnitsWaveformsOnlyIO`, asserting `waveforms_index_index`, `waveforms_index`, and the 2-D `waveforms` dataset after a roundtrip. @adityasingh2400 [#2240](https://github.com/NeurodataWithoutBorders/pynwb/pull/2240)
 
 ## PyNWB 4.2.0 (September 2, 2026)
