@@ -13,6 +13,7 @@
 - Fixed `Units.get_unit_spike_times` raising an `IndexError` for a negative index that selects the first unit, with or without `in_interval`. @AxelNoun [#2290](https://github.com/NeurodataWithoutBorders/pynwb/pull/2290)
 - Fixed `pynwb.validate(io=...)` validating against the namespaces loaded by the io instead of the namespaces cached in the file. @h-mayorquin [#2268](https://github.com/NeurodataWithoutBorders/pynwb/pull/2268)
 - Fixed `TimeIntervals.add_interval` adding an empty tag for each empty item of a comma-separated `tags` string, e.g., `"a, b,"`. @AxelNoun [#2291](https://github.com/NeurodataWithoutBorders/pynwb/pull/2291)
+- Check the resolved data shape when a `TimeSeries` is passed as `SpatialSeries.data`, preserving the warning for more than three columns. @CAOShurong [#2271](https://github.com/NeurodataWithoutBorders/pynwb/pull/2271)
 - Fixed `read_nwb` to select `NWBZarrV2IO` for legacy Zarr 2 files. @h-mayorquin [#2280](https://github.com/NeurodataWithoutBorders/pynwb/pull/2280)
 - Fixed reading `file_create_date` from a zarr v3 array, whose elements are 0-d arrays instead of strings. @h-mayorquin [#2263](https://github.com/NeurodataWithoutBorders/pynwb/pull/2263)
 - Fixed `pynwb.validate(path=...)` raising `TypeError` on Zarr files because HDF5-specific arguments were passed to `NWBZarrIO`. @h-mayorquin [#2187](https://github.com/NeurodataWithoutBorders/pynwb/pull/2187)
