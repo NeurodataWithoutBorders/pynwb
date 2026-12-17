@@ -126,6 +126,23 @@ class ElectricalSeriesConstructor(TestCase):
                "but instead the first does. Data is oriented incorrectly and should be transposed."
                    ) in str(w[-1].message)
 
+    def test_dimensions_warning_3d(self):
+        """Test that the number of channels is also checked for data with shape (time, channels, samples)."""
+        table, region = self._create_table_and_region()
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            ElectricalSeries(name="test_ts1", data=np.ones((6, 3, 4)), electrodes=region, rate=30000.)
+            self.assertEqual(len(w), 1)
+            assert (
+                "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes. "
+                "Your data may be transposed."
+            ) in str(w[-1].message)
+
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            ElectricalSeries(name="test_ts1", data=np.ones((6, 2, 4)), electrodes=region, rate=30000.)
+            self.assertEqual(len(w), 0)
+
     def test_get_data_in_units(self):
         samples = 100
         channels = 5
