@@ -98,6 +98,7 @@ docs = [
 
 [project.scripts]
 pynwb-validate = "pynwb.validation_cli:validation_cli"
+pynwb-trim = "pynwb.trim:trim_cli"
 
 [tool.hatch.version]
 source = "vcs"
@@ -163,6 +164,7 @@ line-length = 120
 "src/*/__init__.py" = ["F401"]
 "src/pynwb/_version.py" = ["T201"]
 "src/pynwb/validation_cli.py" = ["T201"]
+"src/pynwb/trim.py" = ["T201"]
 "scripts/*" = ["T201"]
 
 # "test_gallery.py" = ["T201"] # Uncomment when test_gallery.py is created
