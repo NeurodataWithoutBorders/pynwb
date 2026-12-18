@@ -384,3 +384,118 @@ with h5py.File(name=filename_pattern, mode='r', driver='family', memb_size=chunk
 #    low-level HDF5 API in ``h5py``.
 #
 
+
+
+####################
+# Linking datasets within the same file
+# --------------------------------------
+#
+# Links are useful not only across files but also within a single file. For example, several
+# :py:class:`~pynwb.base.TimeSeries` that were recorded with the same clock can share a single
+# timestamps dataset instead of storing a copy of the same timestamps for each series.
+#
+# To share timestamps, pass the :py:class:`~pynwb.base.TimeSeries` that owns the timestamps, not its
+# ``timestamps`` array, as the ``timestamps`` argument of the other series. Passing the array, e.g.,
+# ``timestamps=ts1.timestamps``, stores a copy of the timestamps. The same applies to the ``data``
+# argument: passing a :py:class:`~pynwb.base.TimeSeries` shares its data dataset.
+
+
+def make_nwbfile():
+    return NWBFile(
+        session_description="demonstrate linking within a file",
+        identifier=str(uuid4()),
+        session_start_time=start_time,
+    )
+
+
+filename5 = "linked_timestamps_example.nwb"
+
+# Share the timestamps of ts1 with ts2 by passing ts1 itself
+ts1 = TimeSeries(
+    name="ts1",
+    data=np.arange(1000.0),
+    timestamps=np.arange(1000.0),
+    unit="SIunit",
+)
+ts2 = TimeSeries(
+    name="ts2",
+    data=np.arange(1000.0),
+    timestamps=ts1,  # <------- pass the TimeSeries, not ts1.timestamps
+    unit="SIunit",
+)
+# Share the data of ts1 with ts3 by passing ts1 itself
+ts3 = TimeSeries(
+    name="ts3",
+    data=ts1,  # <-------
+    timestamps=np.arange(1000.0),
+    unit="SIunit",
+)
+
+nwbfile5 = make_nwbfile()
+nwbfile5.add_acquisition(ts1)
+nwbfile5.add_acquisition(ts2)
+nwbfile5.add_acquisition(ts3)
+
+with NWBHDF5IO(filename5, "w") as io:
+    io.write(nwbfile5)
+
+####################
+# The shared datasets are stored as soft links, which point to datasets in the same file.
+#
+
+import h5py
+
+with h5py.File(filename5, "r") as f:
+    print(f["acquisition/ts2"].get("timestamps", getlink=True))
+    print(f["acquisition/ts3"].get("data", getlink=True))
+
+####################
+# When reading the file, the linked datasets behave like regular datasets.
+#
+
+with NWBHDF5IO(filename5, "r") as io:
+    nwbfile5 = io.read()
+    print(nwbfile5.acquisition["ts2"].timestamps[:5])
+    print(nwbfile5.acquisition["ts3"].data[:5])
+
+####################
+# Copying or linking data when writing a file that was read from another file
+# ---------------------------------------------------------------------------
+#
+# When an :py:class:`~pynwb.file.NWBFile` is read from a file and then written to a new file, PyNWB by
+# default creates links to the datasets in the original file instead of copying them, as shown above
+# in `Linking to whole Containers`_. This keeps the new file small, but the new file then depends on
+# the original file. To write a new file that contains copies of the data and does not depend on the
+# original file, pass ``link_data=False`` to :py:meth:`~hdmf.backends.hdf5.h5tools.HDF5IO.write`.
+#
+# To write objects that were read from a file into another file, the files must share the same
+# :py:class:`~hdmf.build.manager.BuildManager`, which is passed to :py:class:`~pynwb.NWBHDF5IO` with the
+# ``manager`` argument, as described above.
+
+filename6 = "linked_copy_example.nwb"
+filename7 = "copied_copy_example.nwb"
+
+manager = get_manager()
+with NWBHDF5IO(filename1, "r", manager=manager) as io:
+    nwbfile_read = io.read()
+
+    # Default: datasets are linked to the original file
+    with NWBHDF5IO(filename6, "w", manager=manager) as io2:
+        io2.write(nwbfile_read)
+
+    # link_data=False: datasets are copied into the new file
+    with NWBHDF5IO(filename7, "w", manager=manager) as io2:
+        io2.write(nwbfile_read, link_data=False)
+
+with h5py.File(filename6, "r") as f:
+    print(f["acquisition/test_timeseries1"].get("data", getlink=True))
+with h5py.File(filename7, "r") as f:
+    print(f["acquisition/test_timeseries1"].get("data", getlink=True))
+
+####################
+# The first output is an external link to the original file, and the second is a regular (hard) link to a
+# dataset stored in the new file itself.
+#
+# To control this behavior for a single dataset instead of the whole file, wrap that dataset with
+# :py:class:`~hdmf.backends.hdf5.h5_utils.H5DataIO` and set its ``link_data`` argument, as shown above in
+# `Linking to select datasets`_.
