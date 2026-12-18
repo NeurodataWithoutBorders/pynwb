@@ -2,6 +2,9 @@
 
 ## PyNWB 4.2.1 (Upcoming)
 
+### Added
+- Added `pynwb.trim.trim_file` and the `pynwb-trim` command line tool, which write a smaller copy of an NWB file for sharing and debugging by reducing the stored values of large datasets while keeping their shapes, links, and references. #1364
+
 ### Changed
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
