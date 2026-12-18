@@ -2,6 +2,9 @@
 
 ## PyNWB 4.2.1 (Upcoming)
 
+### Added
+- Added sections to the "Modular Data Storage using External Files" tutorial on sharing timestamps and data between `TimeSeries` objects within the same file and on copying versus linking data when writing an `NWBFile` that was read from another file (`link_data=False`). #883
+
 ### Changed
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
