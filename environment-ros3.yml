@@ -9,7 +9,7 @@ dependencies:
   # overruns the CI job timeout. See #2246.
   - python-gil
   - h5py==3.16.0
-  - hdmf==6.2.0
+  - hdmf==6.3.0
   - matplotlib==3.11.1
   - numpy==2.5.2
   # Supplies a prebuilt numcodecs for the conda-forge python, which cannot compile the sdist. PyPI

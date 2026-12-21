@@ -1,8 +1,9 @@
 # PyNWB Changelog
 
-## PyNWB 4.2.1 (Upcoming)
+## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
+- Updated the minimum version of HDMF to 6.3.0, and of hdmf-zarr in the `zarr` extra to 0.14.1. This brings in the HDMF 6.3.0 fixes for validation and for Zarr 3, and the hdmf-zarr 0.14.1 fix for reading legacy Zarr 2 files with pickled object columns. @oruebel [#2297](https://github.com/NeurodataWithoutBorders/pynwb/pull/2297)
 - Updated the `zarr` extra to use `zarr >=3.4` and `hdmf-zarr>=0.14` on Python 3.12 and newer. @h-mayorquin [#2281](https://github.com/NeurodataWithoutBorders/pynwb/pull/2281)
 
 ### Fixed
