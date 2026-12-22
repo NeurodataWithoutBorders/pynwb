@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## Upcoming
+
+### Changed
+- Creating an `IndexSeries` raises a `ValueError` when `data` has an index that is not in the range of the ordered images in `indexed_images`. @rithiksam [#2300](https://github.com/NeurodataWithoutBorders/pynwb/pull/2300)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
