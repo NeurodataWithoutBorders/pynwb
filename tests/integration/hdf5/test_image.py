@@ -146,7 +146,7 @@ class TestIndexSeriesIO(AcquisitionH5IOMixin, TestCase):
 
         iS = IndexSeries(
             name='test_iS',
-            data=np.uint([1, 2, 3]),
+            data=np.uint([0, 1, 0]),
             unit='N/A',
             indexed_images=self.images,
             timestamps=[0.1, 0.2, 0.3]

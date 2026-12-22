@@ -2,6 +2,8 @@ import warnings
 
 import numpy as np
 
+from hdmf.data_utils import DataChunkIterator
+
 from pynwb import TimeSeries
 from pynwb.base import Image, Images, ImageReferences
 from pynwb.device import Device
@@ -453,7 +455,7 @@ class IndexSeriesConstructor(TestCase):
 
         iS = IndexSeries(
             name='test_iS',
-            data=[1, 2, 3],
+            data=[0, 1, 0],
             unit='N/A',
             indexed_images=images,
             timestamps=[0.1, 0.2, 0.3]
@@ -533,7 +535,7 @@ class IndexSeriesConstructor(TestCase):
         with self.assertWarnsWith(UserWarning, "The conversion attribute is not used by IndexSeries."):
             IndexSeries(
                 name='test_iS',
-                data=[1, 2, 3],
+                data=[0, 1, 0],
                 unit='N/A',
                 indexed_images=images,
                 timestamps=[0.1, 0.2, 0.3],
@@ -550,7 +552,7 @@ class IndexSeriesConstructor(TestCase):
         with self.assertWarnsWith(UserWarning, "The resolution attribute is not used by IndexSeries."):
             IndexSeries(
                 name='test_iS',
-                data=[1, 2, 3],
+                data=[0, 1, 0],
                 unit='N/A',
                 indexed_images=images,
                 timestamps=[0.1, 0.2, 0.3],
@@ -567,13 +569,41 @@ class IndexSeriesConstructor(TestCase):
         with self.assertWarnsWith(UserWarning, "The offset attribute is not used by IndexSeries."):
             IndexSeries(
                 name='test_iS',
-                data=[1, 2, 3],
+                data=[0, 1, 0],
                 unit='N/A',
                 indexed_images=images,
                 timestamps=[0.1, 0.2, 0.3],
                 offset=1.0
             )
 
+    def _create_index_series(self, data, in_construct_mode=False, with_order=True):
+        image1 = Image(name='test_image', data=np.ones((10, 10)))
+        image2 = Image(name='test_image2', data=np.ones((10, 10)))
+        order = ImageReferences(name='order_of_images', data=[image2, image1]) if with_order else None
+        images = Images(name='images_name', images=[image1, image2], order_of_images=order)
+        iS = IndexSeries.__new__(IndexSeries, in_construct_mode=in_construct_mode)
+        iS.__init__(name='test_iS', data=data, unit='N/A', indexed_images=images, rate=1.0)
+        return iS
+
+    def test_init_data_out_of_range(self):
+        """Test that an error is raised when data has an index that is not in the ordered images"""
+        for data, min_index, max_index in (([0, 1, 2], 0, 2), (np.array([-1, 0]), -1, 0)):
+            with self.subTest(data=data):
+                msg = ("IndexSeries 'test_iS': The values of data must be 0-based indices of the 2 image(s) in "
+                       "indexed_images.order_of_images, i.e., from 0 to 1, but they range from "
+                       f"{min_index} to {max_index}.")
+                with self.assertRaisesWith(ValueError, msg):
+                    self._create_index_series(data)
+
+                # in construct mode, modeling the behavior of the ObjectMapper on read, only warn
+                with self.assertWarnsWith(UserWarning, msg):
+                    self._create_index_series(data, in_construct_mode=True)
+
+    def test_init_data_range_not_checked(self):
+        """Test that data can be empty, or be an iterator, or refer to images whose order is not set yet"""
+        self._create_index_series([])
+        self._create_index_series(DataChunkIterator(data=iter([0, 5])))
+        self._create_index_series([0, 5], with_order=False)
 
 
 class ImageMaskSeriesConstructor(TestCase):
