@@ -340,6 +340,30 @@ class IndexSeries(TimeSeries):
         if kwargs['offset'] and kwargs['offset'] != self.DEFAULT_OFFSET:
             warnings.warn("The offset attribute is not used by IndexSeries.")
 
+        error_msg = self._check_data_in_range_of_images()
+        if error_msg:
+            self._error_on_new_warn_on_construct(error_msg=error_msg)
+
+    def _check_data_in_range_of_images(self):
+        """Check that all values of data are valid (0-based) indices of the ordered images in indexed_images.
+
+        Only data in memory is checked, to avoid loading a dataset when reading a file. The check is skipped if the
+        order of the images is not set, because the images can still be added in that case.
+        """
+        if self.indexed_images is None or self.indexed_images.order_of_images is None:
+            return
+        if not isinstance(self.data, (list, tuple, np.ndarray)) or len(self.data) == 0:
+            return
+
+        num_images = len(self.indexed_images.order_of_images)
+        min_index, max_index = np.min(self.data), np.max(self.data)
+        if min_index < 0 or max_index >= num_images:
+            return (
+                f"{self.__class__.__name__} '{self.name}': The values of data must be 0-based indices of the "
+                f"{num_images} image(s) in indexed_images.order_of_images, i.e., from 0 to {num_images - 1}, but they "
+                f"range from {min_index} to {max_index}."
+            )
+
 
 @register_class('ImageMaskSeries', CORE_NAMESPACE)
 class ImageMaskSeries(ImageSeries):
