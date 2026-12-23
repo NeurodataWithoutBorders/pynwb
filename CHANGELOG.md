@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed `get_timestamps` returning an empty array for an external-file `ImageSeries`, or a subclass of it, with empty `data` that is timed with `rate`. It now generates `num_samples` timestamps, and raises a `ValueError` if `num_samples` is not set, as in files written without it. @M-Colley [#2303](https://github.com/NeurodataWithoutBorders/pynwb/pull/2303)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
