@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed objects in `NWBFile.scratch` that are stored as links, e.g., after writing the result of `NWBFile.copy`, being silently dropped on read. @Aditya-galaxy
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
