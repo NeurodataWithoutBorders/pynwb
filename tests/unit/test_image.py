@@ -402,6 +402,64 @@ class ImageSeriesConstructor(TestCase):
         self.assertEqual(iS.get_starting_time(), 1.0)
         self.assertEqual(iS.get_duration(), 2.0)
 
+    def test_get_timestamps_external_file_with_rate(self):
+        """Test that get_timestamps generates num_samples timestamps for an external-file ImageSeries."""
+        iS = ImageSeries(
+            name='test_iS',
+            external_file=['external_file'],
+            format='external',
+            unit='Frames',
+            starting_frame=[0],
+            starting_time=2.0,
+            rate=10.0,
+            num_samples=5,
+        )
+        np.testing.assert_allclose(iS.get_timestamps(), [2.0, 2.1, 2.2, 2.3, 2.4])
+
+    def test_get_timestamps_external_file_without_num_samples(self):
+        """Test that get_timestamps raises on an external-file ImageSeries read without num_samples."""
+        obj = ImageSeries.__new__(
+            ImageSeries,
+            container_source=None,
+            parent=None,
+            object_id="test",
+            in_construct_mode=True,
+        )
+        obj.__init__(
+            name='test_iS',
+            external_file=['external_file'],
+            format='external',
+            unit='Frames',
+            starting_frame=[0],
+            rate=30.0,
+        )
+        msg = (
+            "ImageSeries 'test_iS': Cannot generate timestamps because num_samples is not set on this "
+            "external-file series."
+        )
+        with self.assertRaisesWith(ValueError, msg):
+            obj.get_timestamps()
+
+    def test_get_timestamps_external_file_with_data(self):
+        """Test that get_timestamps counts the samples of non-empty data of an external-file ImageSeries."""
+        obj = ImageSeries.__new__(
+            ImageSeries,
+            container_source=None,
+            parent=None,
+            object_id="test",
+            in_construct_mode=True,
+        )
+        obj.__init__(
+            name='test_iS',
+            data=np.zeros((4, 2, 2)),
+            external_file=['external_file'],
+            format='external',
+            unit='Frames',
+            starting_frame=[0],
+            rate=10.0,
+        )
+        np.testing.assert_allclose(obj.get_timestamps(), [0.0, 0.1, 0.2, 0.3])
+
     def test_num_samples_none_with_rate_construct_mode(self):
         """Test that num_samples is None on an external-file ImageSeries timed with rate alone.
 
