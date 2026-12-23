@@ -256,6 +256,26 @@ class ImageSeries(TimeSeries):
             return _get_num_samples(self.timestamps)
         return super().num_samples
 
+    def get_timestamps(self):
+        """
+        Get the timestamps of this ImageSeries. If timestamps are not stored in this ImageSeries, generate timestamps.
+
+        The number of generated timestamps of an external-file series with empty data is num_samples.
+
+        Raises a ValueError if timestamps must be generated but the number of samples cannot be determined.
+        """
+        if (
+            self.external_file is None
+            or self.fields.get('timestamps') is not None
+            or get_data_shape(self.data)[0] != 0
+        ):
+            return super().get_timestamps()
+        num_samples = self.num_samples
+        if num_samples is None:
+            raise ValueError("%s '%s': Cannot generate timestamps because num_samples is not set on this "
+                             "external-file series." % (self.__class__.__name__, self.name))
+        return np.arange(num_samples) / self.rate + self.starting_time
+
     @property
     def bits_per_pixel(self):
         return self.fields.get('bits_per_pixel')
