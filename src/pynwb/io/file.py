@@ -207,9 +207,9 @@ class NWBFileMap(ObjectMapper):
 
         Used when constructing the NWBFile container from a written file.
 
-        The 'scratch' group can contain both groups and datasets. This mapping function
-        is used to construct the contained groups and datasets and put them into a single
-        field 'scratch' on the NWBFile container for user convenience.
+        The 'scratch' group can contain groups, datasets, and links to either. This mapping function
+        is used to construct the contained objects and put them into a single field 'scratch' on the
+        NWBFile container for user convenience.
         """
         scratch = builder.get('scratch')
         ret = list()
@@ -218,6 +218,9 @@ class NWBFileMap(ObjectMapper):
                 ret.append(manager.construct(g))
             for d in scratch.datasets.values():
                 ret.append(manager.construct(d))
+            # objects that belong to another file are stored as links, e.g., when writing the result of NWBFile.copy
+            for link in scratch.links.values():
+                ret.append(manager.construct(link.builder))
         return tuple(ret) if len(ret) > 0 else None
 
     @ObjectMapper.constructor_arg('session_start_time')
