@@ -48,19 +48,19 @@ class ElectrodeGroup(NWBContainer):
         # position is a compound dataset, i.e., this must be a scalar with a
         # compound data type of three floats or a list/tuple of three entries
         position = args_to_set['position']
-        if position:
+        if position is not None:
             # check position argument is valid
-            position_dtype_invalid = (
-                (hasattr(position, 'dtype') and len(position.dtype) != 3) or
-                (not hasattr(position, 'dtype') and len(position) != 3) or
-                (len(np.shape(position)) > 1)
-            )
-            if position_dtype_invalid:
+            is_compound = getattr(getattr(position, 'dtype', None), 'names', None) is not None
+            if is_compound:
+                position_invalid = len(position.dtype) != 3 or len(np.shape(position)) > 1
+            else:
+                position_invalid = np.shape(position) != (3,)
+            if position_invalid:
                 raise ValueError(f"ElectrodeGroup position argument must have three elements: x, y, z,"
                                  f"but received: {position}")
 
             # convert position to scalar with compound data type if needed
-            if not hasattr(position, 'dtype'):
+            if not is_compound:
                 args_to_set['position'] = np.array(tuple(position), dtype=[('x', float), ('y', float), ('z', float)])
 
         for key, val in args_to_set.items():

@@ -251,6 +251,18 @@ class ElectrodeGroupConstructor(TestCase):
         self.assertEqual(group.device, dev1)
         self.assertEqual(group.position, position)
 
+    def test_init_position_plain_array(self):
+        """Test that a plain numpy array is handled in the same way as a list or tuple."""
+        for position in (np.array([1., 2., 3.]), np.array([0, 0, 0])):
+            with self.subTest(dtype=position.dtype):
+                group = ElectrodeGroup(name='elec1',
+                                       description='electrode description',
+                                       location='electrode location',
+                                       device=Device(name='dev1'),
+                                       position=position)
+                self.assertEqual(group.position.dtype.names, ('x', 'y', 'z'))
+                self.assertEqual(group.position.tolist(), tuple(position))
+
     def test_init_position_none(self):
         dev1 = Device(name='dev1')
         group = ElectrodeGroup(name='elec1',
@@ -289,6 +301,13 @@ class ElectrodeGroupConstructor(TestCase):
                            location='electrode location',
                            device=dev1,
                            position=[(1, 2, 3), (4, 5, 6), (7, 8, 9)])
+        for bad_array in (np.array([1., 2.]), np.ones((3, 3))):
+            with self.assertRaisesRegex(ValueError, "must have three elements"):
+                ElectrodeGroup(name='elec1',
+                               description='electrode description',
+                               location='electrode location',
+                               device=dev1,
+                               position=bad_array)
 
 
 class EventDetectionConstructor(TestCase):
