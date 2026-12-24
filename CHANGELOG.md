@@ -1,4 +1,5 @@
 # PyNWB Changelog
+<!-- towncrier release notes start -->
 
 ## PyNWB 4.3.0 (December 21, 2026)
 

@@ -1,0 +1,50 @@
+name: Check changelog entry
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: Check for a changelog entry
+    # Maintainers can add the "skip changelog" label to a pull request that does not need an entry
+    if: >-
+      !contains(github.event.pull_request.labels.*.name, 'skip changelog') &&
+      !contains(fromJSON('["dependabot[bot]", "pre-commit-ci[bot]"]'), github.event.pull_request.user.login)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # towncrier compares the pull request with its base branch
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Check that entries were not added directly to CHANGELOG.md
+        # towncrier check passes any pull request that changes CHANGELOG.md, because a release does so.
+        # A release also deletes the files in changelog.d, which tells the two apart.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          added=$(git diff "origin/${BASE_REF}...HEAD" -- CHANGELOG.md | grep -c '^+ *- ' || true)
+          deleted=$(git diff --no-renames --diff-filter=D --name-only "origin/${BASE_REF}...HEAD" -- changelog.d | wc -l)
+          if [ "$added" -gt 0 ] && [ "$deleted" -eq 0 ]; then
+            echo "::error file=CHANGELOG.md::Move your changelog entry from CHANGELOG.md to a new file in changelog.d. See changelog.d/README.md."
+            exit 1
+          fi
+
+      - name: Check for a new file in changelog.d
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python -m pip install --group changelog
+          if ! towncrier check --compare-with "origin/${BASE_REF}"; then
+            echo "::error::Add a changelog entry in changelog.d. See changelog.d/README.md."
+            exit 1
+          fi
