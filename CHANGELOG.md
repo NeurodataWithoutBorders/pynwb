@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed `ElectrodeGroup` raising an error about ambiguous truth values when `position` is a NumPy array with three elements. @Konseptt [#2306](https://github.com/NeurodataWithoutBorders/pynwb/pull/2306)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
