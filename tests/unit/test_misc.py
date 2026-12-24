@@ -195,6 +195,21 @@ class IntervalSeriesConstructor(TestCase):
         self.assertEqual(iS.data, data)
         self.assertEqual(iS.timestamps, timestamps)
 
+    def test_linked_timestamps(self):
+        """Test that the timestamps are resolved when they are shared with another TimeSeries."""
+        ts = TimeSeries(name='test_ts', data=[1, 2, 3, 4], unit='unit', timestamps=[0.0, 1.0, 2.0, 3.0])
+        iS = IntervalSeries(name='test_iS', data=[1, -1, 1, -1], timestamps=ts)
+        self.assertEqual(iS.timestamps, [0.0, 1.0, 2.0, 3.0])
+        self.assertEqual(iS.get_starting_time(), 0.0)
+        self.assertEqual(iS.get_duration(), 3.0)
+
+    def test_linked_data(self):
+        """Test that the data are resolved when they are shared with another TimeSeries."""
+        source = IntervalSeries(name='source', data=[1, -1], timestamps=[0.0, 1.0])
+        iS = IntervalSeries(name='test_iS', data=source, timestamps=[2.0, 3.0])
+        self.assertEqual(iS.data, [1, -1])
+        self.assertEqual(iS.num_samples, 2)
+
 
 class UnitsTests(TestCase):
     def test_init(self):

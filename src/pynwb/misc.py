@@ -122,26 +122,16 @@ class IntervalSeries(TimeSeries):
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         name, data, timestamps = popargs('name', 'data', 'timestamps', kwargs)
-        self.__interval_timestamps = timestamps
-        self.__interval_data = data
         super().__init__(name=name, data=data, unit='n/a', resolution=-1.0, timestamps=timestamps, **kwargs)
 
     @docval({'name': 'start', 'type': float, 'doc': 'The start time of the interval'},
             {'name': 'stop', 'type': float, 'doc': 'The stop time of the interval'})
     def add_interval(self, **kwargs):
         start, stop = getargs('start', 'stop', kwargs)
-        self.__interval_timestamps.append(start)
-        self.__interval_timestamps.append(stop)
-        self.__interval_data.append(1)
-        self.__interval_data.append(-1)
-
-    @property
-    def data(self):
-        return self.__interval_data
-
-    @property
-    def timestamps(self):
-        return self.__interval_timestamps
+        self.fields['timestamps'].append(start)
+        self.fields['timestamps'].append(stop)
+        self.fields['data'].append(1)
+        self.fields['data'].append(-1)
 
 
 @register_class('Units', CORE_NAMESPACE)

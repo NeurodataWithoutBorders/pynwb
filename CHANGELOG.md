@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed `IntervalSeries.data` and `IntervalSeries.timestamps` returning a `TimeSeries` instead of its array when they are shared with another `TimeSeries`, which broke `get_starting_time` and `get_duration`. @Konseptt [#2305](https://github.com/NeurodataWithoutBorders/pynwb/pull/2305)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
