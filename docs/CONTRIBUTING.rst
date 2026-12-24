@@ -83,6 +83,7 @@ If you have not already, you will need to clone the repo:
 
     * Ensure the PR description clearly describes the problem and solution.
     * Include the relevant issue number if applicable. TIP: Writing e.g. "fix #613" will automatically close issue #613 when this PR is merged.
+    * For PyNWB, include a changelog entry, which is a new file in ``changelog.d`` named ``<PR number>.<type>.md``. You will have to create the PR first to get its number. See the `changelog instructions <https://github.com/NeurodataWithoutBorders/pynwb/blob/dev/changelog.d/README.md>`_ for the types and the format. Do not edit ``CHANGELOG.md`` directly.
     * Before submitting, please ensure that the code follows the standard coding style of the respective repository.
     * If you would like help with your contribution, or would like to communicate contributions that are not ready to merge, submit a PR where the title begins with "[WIP]."
     * **NOTE:** Contributed branches will be removed by the development team after the merge is complete and should, hence, not be used after the pull request is complete.

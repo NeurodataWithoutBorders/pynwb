@@ -41,11 +41,13 @@ means that ``echo "Hello"`` should be copied and evaluated in the terminal.
 Make pre-release pull request on GitHub: Step-by-step
 -----------------------------------------------------
 
-1. Create a new branch locally or on GitHub. Update the ``CHANGELOG.md`` with the release date.
+1. Create a new branch locally or on GitHub. Build the changelog, using the planned
+   release date. This collects the files in ``changelog.d`` into a new section of ``CHANGELOG.md`` and deletes them.
 
   .. code::
 
     $ git checkout -b release-X.Y.Z
+    $ uvx towncrier build --version X.Y.Z --date "Month D, YYYY"
 
 
 2. Create a pull request for the new release branch, then append the URL with: "&template=release.md".

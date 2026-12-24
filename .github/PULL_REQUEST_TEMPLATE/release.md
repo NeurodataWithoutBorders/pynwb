@@ -25,7 +25,10 @@ Prepare for release of PyNWB [version]
 - [ ] Update `README.rst` as needed
 - [ ] Update `src/pynwb/nwb-schema` submodule as needed. Check the version number and commit SHA
   manually. Make sure we are using the latest release and not the latest commit on the `main` branch.
-- [ ] Update changelog (set release date) in `CHANGELOG.md` and any other docs as needed
+- [ ] Build the changelog with `uvx towncrier build --version <version> --date "<Month D, YYYY>"`, using the planned
+  release date. This adds a section to `CHANGELOG.md` and deletes the files in `changelog.d`. Review the new section and
+  edit it as needed. If another PR is merged to `dev` before the release, move its entry into the new section.
+- [ ] Update any other docs as needed
 - [ ] Cross-check the changelog against `git log --oneline <previous-tag>..HEAD` so that every merged PR is
   represented.
 - [ ] Confirm the release notes will be extracted from the new heading by running the `awk` from

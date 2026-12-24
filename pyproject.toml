@@ -92,6 +92,9 @@ docs = [
     "pooch>=1.6.0",
 ]
 
+# used to check changelog entries and to build CHANGELOG.md for a release
+changelog = ["towncrier>=25.8"]
+
 [project.urls]
 "Homepage" = "https://github.com/NeurodataWithoutBorders/pynwb"
 "Bug Tracker" = "https://github.com/NeurodataWithoutBorders/pynwb/issues"
@@ -121,6 +124,53 @@ exclude = [
     ".codecov.yml",
     ".readthedocs.yaml",
 ]
+
+[tool.towncrier]
+# each pull request adds a file to changelog.d (see changelog.d/README.md). `towncrier build` collects
+# them into a new section of CHANGELOG.md when a release is prepared.
+name = "PyNWB"
+directory = "changelog.d"
+filename = "CHANGELOG.md"
+start_string = "<!-- towncrier release notes start -->\n"
+# deploy_release.yml finds the release notes by this heading
+title_format = "## PyNWB {version} ({project_date})"
+issue_format = "[#{issue}](https://github.com/NeurodataWithoutBorders/pynwb/pull/{issue})"
+underlines = ["", "", ""]
+
+[[tool.towncrier.type]]
+directory = "removed"
+name = "Removed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "deprecated"
+name = "Deprecated"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "documentation"
+name = "Documentation and tutorial enhancements"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "internal"
+name = "Internal improvements"
+showcontent = true
 
 [tool.codespell]
 skip = "htmlcov,.git,.mypy_cache,.pytest_cache,.coverage,*.pdf,*.svg,venvs,.tox,nwb-schema,./docs/_build/*,*.ipynb"
