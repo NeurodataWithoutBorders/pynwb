@@ -146,6 +146,48 @@ class TimeIntervalsTest(TestCase):
         self.assertEqual(ts_ref.idx_start, 20)  # at t=2.0
         self.assertEqual(ts_ref.count, 20)      # from t=2.0 to t=4.0
 
+    def test_add_interval_stop_time_before_start_time_raises(self):
+        """An interval that ends before it starts must be rejected"""
+        epochs = TimeIntervals(name='test_epochs')
+        with self.assertRaises(ValueError):
+            epochs.add_interval(start_time=2.0, stop_time=1.0)
+
+    def test_add_interval_outside_timeseries_produces_valid_reference(self):
+        """Intervals outside the TimeSeries must not produce an out-of-range reference"""
+        epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
+        epochs.add_interval(start_time=-5.0, stop_time=-1.0, timeseries=ts)
+        epochs.add_interval(start_time=5.0, stop_time=50.0, timeseries=ts)
+
+        before_ref = epochs[:].loc[0]['timeseries'][0]
+        after_ref = epochs[:].loc[1]['timeseries'][0]
+        self.assertTrue(before_ref.isvalid())
+        self.assertTrue(after_ref.isvalid())
+        self.assertEqual((before_ref.idx_start, before_ref.count), (0, 0))
+        self.assertEqual((after_ref.idx_start, after_ref.count), (9, 0))
+
+    def test_add_interval_partially_outside_timeseries_is_clamped(self):
+        """A partially overlapping interval keeps only the samples that exist"""
+        epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
+        epochs.add_interval(start_time=-1.0, stop_time=0.3, timeseries=ts)
+
+        ts_ref = epochs[0].loc[0]['timeseries'][0]
+        self.assertEqual((ts_ref.idx_start, ts_ref.count), (0, 3))
+        self.assertTrue(ts_ref.isvalid())
+
     def test_add_interval_multiple_timeseries(self):
         """Test adding interval with multiple TimeSeries"""
         epochs = TimeIntervals(name='test_epochs')

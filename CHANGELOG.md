@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.4.0 (Unreleased)
+
+### Fixed
+- Fixed `TimeIntervals.add_interval` producing an invalid `TimeSeriesReference` when an interval reaches outside the `TimeSeries`, and accepting an interval whose `stop_time` is earlier than its `start_time`. @Aditya2375
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
