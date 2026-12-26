@@ -45,6 +45,8 @@ class TimeIntervals(DynamicTable):
     def add_interval(self, **kwargs):
         tags, timeseries = popargs('tags', 'timeseries', kwargs)
         start_time, stop_time = getargs('start_time', 'stop_time', kwargs)
+        if stop_time < start_time:
+            raise ValueError("stop_time (%s) must not be earlier than start_time (%s)" % (stop_time, start_time))
         rkwargs = dict(kwargs)
         if tags is not None:
             if isinstance(tags, str):
@@ -80,8 +82,17 @@ class TimeIntervals(DynamicTable):
             stop_idx = bisect_left(timestamps, stop_time)
         else:
             raise ValueError("TimeSeries object must have timestamps or starting_time and rate")
-        count = stop_idx - start_idx
-        idx_start = start_idx
+        # An interval may reach outside the TimeSeries. The reference must still be valid for the data:
+        # TimeSeriesReference.isvalid() rejects a negative idx_start, a negative count, and
+        # idx_start + count > num_samples.
+        num_samples = ts_data.num_samples
+        start = max(0, start_idx)
+        stop = max(start, stop_idx)
+        if num_samples is not None:
+            start = min(start, num_samples)
+            stop = min(stop, num_samples)
+        count = stop - start
+        idx_start = min(start, max(0, num_samples - 1)) if num_samples is not None and num_samples > 0 else start
         return int(idx_start), int(count)
 
     def get_starting_time(self):
