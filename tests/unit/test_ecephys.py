@@ -96,52 +96,43 @@ class ElectricalSeriesConstructor(TestCase):
 
     def test_dimensions_warning(self):
         table, region = self._create_table_and_region()
-        with warnings.catch_warnings(record=True) as w:
-            # Cause all warnings to always be triggered.
-            warnings.simplefilter("always")
+        msg = (
+            "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes. "
+            "Your data may be transposed."
+        )
+        with self.assertWarnsWith(UserWarning, msg):
             ElectricalSeries(
                 name="test_ts1",
                 data=np.ones((6, 3)),
                 electrodes=region,
                 timestamps=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
             )
-            self.assertEqual(len(w), 1)
-            assert (
-                "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes. "
-                "Your data may be transposed."
-                ) in str(w[-1].message)
 
-        with warnings.catch_warnings(record=True) as w:
-            # Cause all warnings to always be triggered.
-            warnings.simplefilter("always")
+        msg = (
+            "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes, "
+            "but instead the first does. Data is oriented incorrectly and should be transposed."
+        )
+        with self.assertWarnsWith(UserWarning, msg):
             ElectricalSeries(
                 name="test_ts1",
                 data=np.ones((2, 6)),
                 electrodes=region,
                 rate=30000.,
             )
-            self.assertEqual(len(w), 1)
-            assert (
-               "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes, "
-               "but instead the first does. Data is oriented incorrectly and should be transposed."
-                   ) in str(w[-1].message)
 
     def test_dimensions_warning_3d(self):
         """Test that the number of channels is also checked for data with shape (time, channels, samples)."""
         table, region = self._create_table_and_region()
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
+        msg = (
+            "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes. "
+            "Your data may be transposed."
+        )
+        with self.assertWarnsWith(UserWarning, msg):
             ElectricalSeries(name="test_ts1", data=np.ones((6, 3, 4)), electrodes=region, rate=30000.)
-            self.assertEqual(len(w), 1)
-            assert (
-                "ElectricalSeries 'test_ts1': The second dimension of data does not match the length of electrodes. "
-                "Your data may be transposed."
-            ) in str(w[-1].message)
 
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
+        with warnings.catch_warnings():
+            warnings.filterwarnings("error", message=".*The second dimension of data", category=UserWarning)
             ElectricalSeries(name="test_ts1", data=np.ones((6, 2, 4)), electrodes=region, rate=30000.)
-            self.assertEqual(len(w), 0)
 
     def test_get_data_in_units(self):
         samples = 100
@@ -191,10 +182,9 @@ class SpikeEventSeriesConstructor(TestCase):
     def test_init_2d_no_dimensions_warning(self):
         """Test that 2D data, with shape (num_events, num_samples), is not checked against the electrodes."""
         table, region = self._create_table_and_region()
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
+        with warnings.catch_warnings():
+            warnings.filterwarnings("error", message=".*The second dimension of data", category=UserWarning)
             SpikeEventSeries(name='test_sES', data=np.ones((3, 5)), timestamps=np.arange(3), electrodes=region)
-        self.assertEqual(len(w), 0)
 
     def test_init_no_rate(self):
         table, region = self._create_table_and_region()

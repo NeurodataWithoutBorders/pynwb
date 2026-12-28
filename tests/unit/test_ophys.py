@@ -459,9 +459,8 @@ class RoiResponseSeriesConstructor(TestCase):
         ps = create_plane_segmentation()
         rt_region = ps.create_roi_table_region(description='the first two ROIs', region=[0, 1])
 
-        with warnings.catch_warnings(record=True) as w:
-            # Cause all warnings to always be triggered.
-            warnings.simplefilter("always")
+        with warnings.catch_warnings():
+            warnings.filterwarnings("error", message=".*The second dimension of data", category=UserWarning)
             RoiResponseSeries(
                 name="test_ts1",
                 data=np.ones((6, 2)),
@@ -469,11 +468,12 @@ class RoiResponseSeriesConstructor(TestCase):
                 rate=30000.,
                 unit="n.a.",
             )
-            self.assertEqual(w, [])
 
-        with warnings.catch_warnings(record=True) as w:
-            # Cause all warnings to always be triggered.
-            warnings.simplefilter("always")
+        msg = (
+            "RoiResponseSeries 'test_ts1': The second dimension of data does not match the length of rois. "
+            "Your data may be transposed."
+        )
+        with self.assertWarnsWith(UserWarning, msg):
             RoiResponseSeries(
                 name="test_ts1",
                 data=np.ones((6, 3)),
@@ -481,15 +481,12 @@ class RoiResponseSeriesConstructor(TestCase):
                 unit="n.a.",
                 timestamps=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
             )
-            self.assertEqual(len(w), 1)
-            assert (
-                    "RoiResponseSeries 'test_ts1': The second dimension of data does not match the length of rois. "
-                    "Your data may be transposed."
-                ) in str(w[-1].message)
 
-        with warnings.catch_warnings(record=True) as w:
-            # Cause all warnings to always be triggered.
-            warnings.simplefilter("always")
+        msg = (
+            "RoiResponseSeries 'test_ts1': The second dimension of data does not match the length of rois, "
+            "but instead the first does. Data is oriented incorrectly and should be transposed."
+        )
+        with self.assertWarnsWith(UserWarning, msg):
             RoiResponseSeries(
                 name="test_ts1",
                 data=np.ones((2, 6)),
@@ -497,11 +494,6 @@ class RoiResponseSeriesConstructor(TestCase):
                 rate=30000.,
                 unit="n.a.",
             )
-            self.assertEqual(len(w), 1)
-            assert (
-               "RoiResponseSeries 'test_ts1': The second dimension of data does not match the length of rois, "
-               "but instead the first does. Data is oriented incorrectly and should be transposed."
-                   ) in str(w[-1].message)
 
 
 class DfOverFConstructor(TestCase):
