@@ -188,6 +188,23 @@ class TimeIntervalsTest(TestCase):
         self.assertEqual((ts_ref.idx_start, ts_ref.count), (0, 3))
         self.assertTrue(ts_ref.isvalid())
 
+    def test_add_interval_starting_after_last_sample_is_empty(self):
+        """An interval that starts after the last sample selects nothing, whatever the time layout"""
+        epochs = TimeIntervals(name='test_epochs')
+        timeseries = (
+            TimeSeries(name='rate_ts', data=list(range(10)), unit='units', starting_time=0.0, rate=10.0),
+            TimeSeries(name='timestamps_ts', data=list(range(10)), unit='units',
+                       timestamps=[i / 10.0 for i in range(10)]),
+        )
+        for ts in timeseries:
+            epochs.add_interval(start_time=0.95, stop_time=1.5, timeseries=ts)
+
+        rows = epochs[:]
+        for row in range(len(timeseries)):
+            ts_ref = rows.loc[row]['timeseries'][0]
+            self.assertTrue(ts_ref.isvalid())
+            self.assertEqual((ts_ref.idx_start, ts_ref.count), (9, 0))
+
     def test_add_interval_multiple_timeseries(self):
         """Test adding interval with multiple TimeSeries"""
         epochs = TimeIntervals(name='test_epochs')

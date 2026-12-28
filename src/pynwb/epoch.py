@@ -1,4 +1,5 @@
 from bisect import bisect_left
+from math import ceil
 
 import numpy as np
 
@@ -10,6 +11,9 @@ from . import register_class, CORE_NAMESPACE
 from .base import TimeSeries, TimeSeriesReferenceVectorData, TimeSeriesReference
 
 __all__ = ['TimeIntervals']
+
+_EPS = 1e-9
+
 
 @register_class('TimeIntervals', CORE_NAMESPACE)
 class TimeIntervals(DynamicTable):
@@ -74,8 +78,12 @@ class TimeIntervals(DynamicTable):
             ts_starting_time = ts.starting_time
             ts_rate = ts.rate
         if ts_starting_time is not None and ts_rate is not None:
-            start_idx = int((start_time - ts_starting_time)*ts_rate)
-            stop_idx = int((stop_time - ts_starting_time)*ts_rate)
+            # Sample i sits at ts_starting_time + i/ts_rate. The first sample inside the interval is the
+            # first one at or after start_time, and the end is exclusive, which is what the timestamps
+            # branch below gets from bisect_left. Truncating the product instead would include a sample
+            # just before start_time (0.95 s at 10 Hz gives 9.5 -> 9) and drop one just before stop_time.
+            start_idx = ceil((start_time - ts_starting_time)*ts_rate - _EPS)
+            stop_idx = ceil((stop_time - ts_starting_time)*ts_rate - _EPS)
         elif ts_timestamps is not None and len(ts_timestamps) > 0:
             timestamps = ts_timestamps
             start_idx = bisect_left(timestamps, start_time)
