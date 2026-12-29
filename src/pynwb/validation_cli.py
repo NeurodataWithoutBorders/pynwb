@@ -53,19 +53,19 @@ def validation_cli():
     args = parser.parse_args()
 
     status = 0
+    validation_errors = []
     for path in args.paths:
         if args.list_namespaces:
             cached_namespaces, _, _ = get_cached_namespaces_to_validate(path=path)
             print("\n".join(cached_namespaces))
         else:
-            validation_errors = []
             try:
                 val_errors = validate(
                     path=path, use_cached_namespaces=not args.no_cached_namespace, namespace=args.ns, verbose=True, 
                 )
                 _print_errors(validation_errors=val_errors)
                 status = status or int(val_errors is not None and len(val_errors) > 0)
-                validation_errors.append(val_errors)
+                validation_errors.extend(val_errors)
             except ValueError as e:
                 print(e, file=sys.stderr)
                 status = 1

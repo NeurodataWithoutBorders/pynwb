@@ -1,3 +1,4 @@
+import json
 import subprocess
 import re
 import os
@@ -187,12 +188,60 @@ class TestValidateCLI(TestCase):
         self.assertRegex(result.stdout.decode('utf-8'), stdout_regex)
 
     def test_validate_file_json_output(self):
-        """Test that validating a file with the json flag outputs a json file."""
-        json_path = "test_validation.json"
-        run_coverage(["tests/back_compat/1.0.2_str_experimenter.nwb", "--no-cached-namespace", 
-                      "--json-output-path", json_path])
-        self.assertTrue(os.path.exists(json_path))
-        os.remove(json_path)
+        """Test that validating an invalid file with the json flag writes flat error strings."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_path = os.path.join(tmpdir, "test_validation.json")
+            result = run_coverage(["tests/back_compat/1.0.2_str_experimenter.nwb", "--no-cached-namespace",
+                                   "--json-output-path", json_path])
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(os.path.exists(json_path))
+            with open(json_path) as f:
+                report = json.load(f)
+            self.assertEqual(report["exitcode"], 1)
+            self.assertEqual(len(report["errors"]), 1)
+            self.assertIn("general/experimenter", report["errors"][0])
+
+    def test_validate_valid_file_json_output(self):
+        """Test that validating a valid file with the json flag writes an empty errors list."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_path = os.path.join(tmpdir, "test_valid.json")
+            result = run_coverage(["tests/back_compat/1.0.2_nwbfile.nwb", "--no-cached-namespace",
+                                   "--json-output-path", json_path])
+            self.assertEqual(result.returncode, 0)
+            with open(json_path) as f:
+                report = json.load(f)
+            self.assertEqual(report, {"exitcode": 0, "errors": []})
+
+    def test_validate_multiple_files_json_output(self):
+        """Test that JSON output accumulates errors across multiple validated files."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_path = os.path.join(tmpdir, "test_multi.json")
+            result = run_coverage([
+                "tests/back_compat/1.0.2_str_experimenter.nwb",
+                "tests/back_compat/1.0.2_nwbfile.nwb",
+                "--no-cached-namespace",
+                "--json-output-path", json_path,
+            ])
+            self.assertEqual(result.returncode, 1)
+            with open(json_path) as f:
+                report = json.load(f)
+            self.assertEqual(report["exitcode"], 1)
+            self.assertEqual(len(report["errors"]), 1)
+            self.assertIn("general/experimenter", report["errors"][0])
+
+    def test_validate_list_namespaces_json_output(self):
+        """Test that combining --list-namespaces with --json-output-path does not crash."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            json_path = os.path.join(tmpdir, "test_list_ns.json")
+            result = run_coverage([
+                "tests/back_compat/2.1.0_nwbfile_with_extension.nwb",
+                "--list-namespaces",
+                "--json-output-path", json_path,
+            ])
+            self.assertEqual(result.returncode, 0)
+            with open(json_path) as f:
+                report = json.load(f)
+            self.assertEqual(report, {"exitcode": 0, "errors": []})
 
     def test_validation_entry_point(self):
         """Test that using the validation entry point successfully executes the validate CLI."""
