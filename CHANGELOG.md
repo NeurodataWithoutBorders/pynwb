@@ -3,7 +3,7 @@
 ## PyNWB 4.3.1 (Upcoming)
 
 ### Fixed
-- Fixed broken external links when `data` or `timestamps` is set to a `TimeSeries` that was read from another file. The data were read as empty, or the file could not be read. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+- Fixed broken external links when `data` or `timestamps` is set to a `TimeSeries` that was read from another file. The data were read as empty, or the file could not be read. @AxelNoun [#2317](https://github.com/NeurodataWithoutBorders/pynwb/pull/2317)
 
 ## PyNWB 4.3.0 (December 21, 2026)
 
