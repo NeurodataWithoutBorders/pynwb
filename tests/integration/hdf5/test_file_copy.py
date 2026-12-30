@@ -1,6 +1,7 @@
 import os
 from pynwb.base import TimeSeriesReference
 from pynwb import NWBHDF5IO
+from pynwb.file import Subject
 from pynwb.testing import TestCase
 from pynwb.testing.mock.file import mock_NWBFile
 from pynwb.testing.mock.base import mock_TimeSeries
@@ -42,3 +43,17 @@ class TestFileCopy(TestCase):
             ts_val = nwb.trials["timeseries"][0][0]
             assert isinstance(ts_val, TimeSeriesReference)
             assert ts_val.timeseries is nwb.acquisition["test_ts"]
+
+    def test_copy_file_link_subject_without_age(self):
+        """Test copying a file with a Subject that has no age and reading that copy, where the Subject is a link."""
+        with NWBHDF5IO(self.path1, "w") as io:
+            io.write(mock_NWBFile(subject=Subject(subject_id="mouse1")))
+
+        with NWBHDF5IO(self.path1, "r") as base_io:
+            with NWBHDF5IO(self.path2, "w", manager=base_io.manager) as out_io:
+                out_io.write(base_io.read().copy())
+
+        with NWBHDF5IO(self.path2, "r") as io:
+            subject = io.read().subject
+            self.assertEqual(subject.subject_id, "mouse1")
+            self.assertIsNone(subject.age)

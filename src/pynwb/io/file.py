@@ -369,7 +369,12 @@ class SubjectMap(ObjectMapper):
         if age_builder is not None:
             age_reference = age_builder["attributes"].get("reference")
         if age_reference is None:
-            if get_nwb_version(builder) < (2, 6, 0):
+            try:
+                nwb_version = get_nwb_version(builder)
+            except ValueError:
+                # the Subject is linked from another file, so the NWB version of that file is not known here
+                return "unspecified"
+            if nwb_version < (2, 6, 0):
                 return "unspecified"  # this is handled specially in Subject.__init__
             else:
                 return "birth"

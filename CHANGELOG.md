@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed a file not being readable when its `Subject` is linked from another file, e.g., after `NWBFile.copy`, and has no `age` or no reference for the `age`. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
