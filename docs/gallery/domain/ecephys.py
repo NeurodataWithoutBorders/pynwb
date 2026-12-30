@@ -294,13 +294,19 @@ bands = dict(theta=(4.0, 12.0),
              gamma=(30.0, 80.0))  # in Hz
 phase_data = np.random.randn(50, 12, len(bands))  # 50 samples, 12 channels, 3 frequency bands
 
+source_channels = nwbfile.create_electrode_table_region(
+    region=list(range(electrode_counter)),
+    description="all electrodes",
+    name="source_channels",  # the region must have this name to be read back from the file
+)
+
 decomp_series = DecompositionSeries(
     name="theta",
     description="phase of bandpass filtered LFP data",
     data=phase_data,
     metric='phase',
     rate=200.0,
-    source_channels=all_table_region,
+    source_channels=source_channels,
     source_timeseries=lfp_electrical_series,
 )
 
