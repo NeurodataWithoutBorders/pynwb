@@ -4,6 +4,9 @@ from dateutil.tz import tzlocal
 
 from pynwb import TimeSeries, NWBFile, NWBHDF5IO
 from pynwb.base import Images, Image, ImageReferences, ExternalImage
+from pynwb.behavior import SpatialSeries
+from pynwb.image import ImageSeries
+from pynwb.misc import AnnotationSeries, IntervalSeries
 from pynwb.testing import AcquisitionH5IOMixin, TestCase, remove_test_file
 
 
@@ -19,6 +22,35 @@ class TestTimeSeriesIO(AcquisitionH5IOMixin, TestCase):
             resolution=0.1,
             continuity='continuous',
         )
+
+
+class TestTimeSeriesSubclassContinuity(TestCase):
+
+    def setUp(self):
+        self.path = 'test_continuity.nwb'
+
+    def tearDown(self):
+        remove_test_file(self.path)
+
+    def test_roundtrip(self):
+        """Test that the continuity of subclasses of TimeSeries is written and read"""
+        nwbfile = NWBFile(identifier='foo', session_start_time=datetime(2017, 5, 1, 12, tzinfo=tzlocal()),
+                          session_description='bar')
+        kwargs = dict(timestamps=[0.0, 1.0], continuity='step')
+        for series in (
+            SpatialSeries(name='spatial', data=[1.0, 2.0], reference_frame='origin', **kwargs),
+            ImageSeries(name='image', data=np.ones((2, 3, 3)), unit='n.a.', **kwargs),
+            IntervalSeries(name='interval', data=[1, -1], **kwargs),
+            AnnotationSeries(name='annotation', data=['a', 'b'], **kwargs),
+        ):
+            nwbfile.add_acquisition(series)
+
+        with NWBHDF5IO(self.path, 'w') as io:
+            io.write(nwbfile)
+        with NWBHDF5IO(self.path, 'r') as io:
+            for name, series in io.read().acquisition.items():
+                with self.subTest(name=name):
+                    self.assertEqual(series.continuity, 'step')
 
 
 class TestTimeSeriesLinking(TestCase):

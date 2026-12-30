@@ -42,7 +42,7 @@ class SpatialSeries(TimeSeries):
             {'name': 'unit', 'type': str, 'doc': 'The base unit of measurement (should be SI unit)',
              'default': 'meters'},
             *get_docval(TimeSeries.__init__, 'conversion', 'resolution', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         """

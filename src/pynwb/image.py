@@ -99,7 +99,7 @@ class ImageSeries(TimeSeries):
             {'name': 'dimension', 'type': ('array_data', 'data'),
              'doc': 'Number of pixels on x, y, (and z) axes.', 'default': None},
             *get_docval(TimeSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             {'name': 'device', 'type': Device,
              'doc': 'Device used to capture the images/video.', 'default': None},
              allow_positional=AllowPositional.WARNING,)
@@ -315,6 +315,7 @@ class IndexSeries(TimeSeries):
             'control',
             'control_description',
             'offset',
+            'continuity',
         ),
         allow_positional=AllowPositional.WARNING,
     )
@@ -358,7 +359,7 @@ class ImageMaskSeries(ImageSeries):
              'doc': 'Link to ImageSeries that mask is applied to.'},
             *get_docval(ImageSeries.__init__, 'data', 'unit', 'format', 'external_file', 'starting_frame',
                         'bits_per_pixel', 'dimension', 'resolution', 'conversion', 'timestamps', 'starting_time',
-                        'rate', 'comments', 'description', 'control', 'control_description', 'offset'),
+                        'rate', 'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             {'name': 'device', 'type': Device,
              'doc': ('Device used to capture the mask data. This field will likely not be needed. '
                      'The device used to capture the masked ImageSeries data should be stored in the ImageSeries.'),
@@ -418,7 +419,8 @@ class OpticalSeries(ImageSeries):
              'default': None},
             *get_docval(ImageSeries.__init__, 'unit', 'format', 'external_file', 'starting_frame', 'num_samples',
                         'bits_per_pixel', 'dimension', 'resolution', 'conversion', 'timestamps', 'starting_time',
-                        'rate', 'comments', 'description', 'control', 'control_description', 'device', 'offset'),
+                        'rate', 'comments', 'description', 'control', 'control_description', 'device', 'offset',
+                        'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         distance, field_of_view, orientation = popargs('distance', 'field_of_view', 'orientation', kwargs)

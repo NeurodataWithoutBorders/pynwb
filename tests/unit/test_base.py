@@ -15,6 +15,7 @@ from pynwb.base import (
 from pynwb.testing import TestCase
 from pynwb.testing.mock.base import mock_TimeSeries
 from hdmf.data_utils import DataChunkIterator
+from hdmf.utils import get_docval
 from hdmf.backends.hdf5 import H5DataIO
 
 
@@ -215,6 +216,18 @@ class TestTimeSeries(TestCase):
             continuity="instantaneous",
         )
         self.assertEqual(ts.continuity, "instantaneous")
+
+    def test_continuity_accepted_by_all_subclasses(self):
+        """The schema defines continuity on TimeSeries.data, so all subclasses in PyNWB must accept it."""
+        subclasses, to_check = set(), [TimeSeries]
+        while to_check:
+            new = [c for c in to_check.pop().__subclasses__() if c.__module__.startswith("pynwb.")]
+            subclasses.update(new)
+            to_check.extend(new)
+        self.assertGreaterEqual(len(subclasses), 21)
+        for cls in subclasses:
+            with self.subTest(cls=cls.__name__):
+                self.assertTrue(get_docval(cls.__init__, "continuity"))
 
     def test_bad_continuity_timeseries(self):
         msg = (
