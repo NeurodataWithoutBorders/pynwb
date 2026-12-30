@@ -16,6 +16,15 @@ class ModuleMap(NWBContainerMapper):
         self.map_spec('data_interfaces', table_spec)
 
 
+def _get_linked_timeseries(target, name, manager):
+    """Return the TimeSeries that has the link target as its field with the given name, or None."""
+    # NOTE: parent is not available when data is externally linked and we haven't explicitly read that file
+    if (target.parent is not None and target.name == name
+            and issubclass(manager.get_cls(target.parent), TimeSeries)):
+        return manager.construct(target.parent)
+    return None
+
+
 @register_map(TimeSeries)
 class TimeSeriesMap(NWBContainerMapper):
 
@@ -60,16 +69,11 @@ class TimeSeriesMap(NWBContainerMapper):
         if tstamps_builder is None:
             return None
         if isinstance(tstamps_builder, LinkBuilder):
-            # if the parent of our target is available, return the parent object
+            # if the target is the timestamps of an available TimeSeries, return the TimeSeries
             # Otherwise, return the dataset in the target builder
-            #
-            # NOTE: it is not available when data is externally linked
-            # and we haven't explicitly read that file
             target = tstamps_builder.builder
-            if target.parent is not None:
-                return manager.construct(target.parent)
-            else:
-                return target.data
+            linked_timeseries = _get_linked_timeseries(target, 'timestamps', manager)
+            return target.data if linked_timeseries is None else linked_timeseries
         else:
             return tstamps_builder.data
 
@@ -94,13 +98,9 @@ class TimeSeriesMap(NWBContainerMapper):
         if data_builder is None:
             return timeseries_cls.DEFAULT_DATA
         if isinstance(data_builder, LinkBuilder):
-            # NOTE: parent is not available when data is externally linked
-            # and we haven't explicitly read that file
             target = data_builder.builder
-            if target.parent is not None:
-                return manager.construct(target.parent)
-            else:
-                return target.data
+            linked_timeseries = _get_linked_timeseries(target, 'data', manager)
+            return target.data if linked_timeseries is None else linked_timeseries
         return data_builder.data
 
     @NWBContainerMapper.constructor_arg("unit")
@@ -111,13 +111,9 @@ class TimeSeriesMap(NWBContainerMapper):
         if data_builder is None:
             return timeseries_cls.DEFAULT_UNIT
         if isinstance(data_builder, LinkBuilder):
-            # NOTE: parent is not available when data is externally linked
-            # and we haven't explicitly read that file
             target = data_builder.builder
-            if target.parent is not None:
-                data_builder = manager.construct(target.parent)
-            else:
-                data_builder = target
+            linked_timeseries = _get_linked_timeseries(target, 'data', manager)
+            data_builder = target if linked_timeseries is None else linked_timeseries
         if isinstance(data_builder, TimeSeries):  # Data linked in another timeseries
             unit_value = data_builder.unit
         else:  # DatasetBuilder owned by this timeseries

@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed reading a `TimeSeries` whose `data` or `timestamps` is a link to a dataset that is not the `data` or `timestamps` of a `TimeSeries`, e.g., the `start_time` column of `trials`. The file could not be read, or the wrong dataset was returned. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
