@@ -398,13 +398,25 @@ class PlaneSegmentation(DynamicTable):
         return super().add_row(**rkwargs)
 
     @staticmethod
-    def pixel_to_image(pixel_mask):
-        """Converts a 2D pixel_mask of a ROI into an image_mask."""
-        image_matrix = np.zeros(np.shape(pixel_mask))
+    def pixel_to_image(pixel_mask, image_shape=None):
+        """Converts a 2D pixel_mask of a ROI into an image_mask.
+
+        The pixel (x, y) of the mask is stored at ``image_mask[y, x]``.
+
+        :param pixel_mask: The pixel mask, with one ``(x, y, weight)`` row per pixel.
+        :param image_shape: The shape ``(num_rows, num_columns)`` of the image mask, e.g., the shape of the
+            imaging plane. If None, the image mask is just large enough to hold the pixels of the mask.
+        """
         npmask = np.asarray(pixel_mask)
+        if npmask.dtype.names is not None:
+            # a pixel mask read from a file is a compound array with fields x, y, and weight
+            npmask = np.column_stack([npmask[name] for name in npmask.dtype.names])
         x_coords = npmask[:, 0].astype(np.int32)
         y_coords = npmask[:, 1].astype(np.int32)
         weights = npmask[:, -1]
+        if image_shape is None:
+            image_shape = (int(y_coords.max()) + 1, int(x_coords.max()) + 1) if len(npmask) else (0, 0)
+        image_matrix = np.zeros(image_shape)
         image_matrix[y_coords, x_coords] = weights
         return image_matrix
 
