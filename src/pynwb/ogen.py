@@ -48,7 +48,7 @@ class OptogeneticSeries(TimeSeries):
             {'name': 'site', 'type': OptogeneticStimulusSite,  # required
              'doc': 'The site to which this stimulus was applied.'},
             *get_docval(TimeSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         site = popargs('site', kwargs)

@@ -221,6 +221,7 @@ class OnePhotonSeries(ImageSeries):
             "control_description",
             "device",
             "offset",
+            "continuity",
         ),
         allow_positional=AllowPositional.WARNING,
     )
@@ -261,7 +262,7 @@ class TwoPhotonSeries(ImageSeries):
              'default': None},
             *get_docval(ImageSeries.__init__, 'external_file', 'starting_frame', 'num_samples', 'bits_per_pixel',
                         'dimension', 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'device', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'device', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         keys_to_set = ("field_of_view",
@@ -474,7 +475,7 @@ class RoiResponseSeries(TimeSeries):
             {'name': 'rois', 'type': DynamicTableRegion,  # required
              'doc': 'a table region corresponding to the ROIs that were used to generate this data'},
             *get_docval(TimeSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         rois = popargs('rois', kwargs)

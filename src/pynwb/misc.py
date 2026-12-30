@@ -36,7 +36,7 @@ class AnnotationSeries(TimeSeries):
             {'name': 'data', 'type': ('array_data', 'data', TimeSeries), 'shape': (None,),
              'doc': 'The annotations over time. Must be 1D.',
              'default': list()},
-            *get_docval(TimeSeries.__init__, 'timestamps', 'comments', 'description'),
+            *get_docval(TimeSeries.__init__, 'timestamps', 'comments', 'description', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         name, data, timestamps = popargs('name', 'data', 'timestamps', kwargs)
@@ -80,7 +80,7 @@ class AbstractFeatureSeries(TimeSeries):
                      'dimension represents features'),
              'default': list()},
             *get_docval(TimeSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         name, data, features, feature_units = popargs('name', 'data',
@@ -118,7 +118,8 @@ class IntervalSeries(TimeSeries):
              'doc': ('The data values. Must be 1D, where the first dimension must be time. Values are >0 if '
                      'interval started, <0 if interval ended.'),
              'default': list()},
-            *get_docval(TimeSeries.__init__, 'timestamps', 'comments', 'description', 'control', 'control_description'),
+            *get_docval(TimeSeries.__init__, 'timestamps', 'comments', 'description', 'control', 'control_description',
+                        'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         name, data, timestamps = popargs('name', 'data', 'timestamps', kwargs)
@@ -453,7 +454,7 @@ class DecompositionSeries(TimeSeries):
                      'similar to ElectricalSeries.electrodes.'),
              'default': None},
             *get_docval(TimeSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'control', 'control_description', 'offset'),
+                        'comments', 'control', 'control_description', 'offset', 'continuity'),
             allow_positional=AllowPositional.WARNING,)
     def __init__(self, **kwargs):
         metric, source_timeseries, bands, source_channels = popargs('metric', 'source_timeseries', 'bands',

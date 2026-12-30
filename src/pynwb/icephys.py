@@ -148,6 +148,7 @@ class PatchClampSeries(TimeSeries):
             'control',
             'control_description',
             'offset',
+            'continuity',
         ),
         {
             'name': 'sweep_number', 'type': (int, 'uint32', 'uint64'),
@@ -191,7 +192,8 @@ class CurrentClampSeries(PatchClampSeries):
             {'name': 'bridge_balance', 'type': float, 'doc': 'Unit - Ohm', 'default': None},
             {'name': 'capacitance_compensation', 'type': float, 'doc': 'Unit - Farad', 'default': None},
             *get_docval(PatchClampSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'sweep_number', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'sweep_number', 'offset',
+                        'continuity'),
             {'name': 'unit', 'type': str, 'doc': "The base unit of measurement (must be 'volts')",
              'default': 'volts'},
              allow_positional=AllowPositional.WARNING,)
@@ -225,7 +227,7 @@ class IZeroClampSeries(CurrentClampSeries):
              'default': 'N/A'},
             *get_docval(CurrentClampSeries.__init__, 'resolution', 'conversion', 'timestamps',
                         'starting_time', 'rate', 'comments', 'description', 'control', 'control_description',
-                        'sweep_number', 'offset'),
+                        'sweep_number', 'offset', 'continuity'),
             {'name': 'unit', 'type': str, 'doc': "The base unit of measurement (must be 'volts')",
              'default': 'volts'},
              allow_positional=AllowPositional.WARNING,)
@@ -264,7 +266,7 @@ class CurrentClampStimulusSeries(PatchClampSeries):
     @docval(*get_docval(PatchClampSeries.__init__, 'name', 'data', 'electrode'),  # required
             *get_docval(PatchClampSeries.__init__, 'gain', 'stimulus_description', 'resolution', 'conversion', 
                         'timestamps', 'starting_time', 'rate', 'comments', 'description', 'control', 
-                        'control_description', 'sweep_number', 'offset'),
+                        'control_description', 'sweep_number', 'offset', 'continuity'),
             {'name': 'unit', 'type': str, 'doc': "The base unit of measurement (must be 'amperes')",
              'default': 'amperes'},
              allow_positional=AllowPositional.WARNING,)
@@ -301,7 +303,8 @@ class VoltageClampSeries(PatchClampSeries):
             {'name': 'whole_cell_capacitance_comp', 'type': float, 'doc': 'Unit - Farad', 'default': None},
             {'name': 'whole_cell_series_resistance_comp', 'type': float, 'doc': 'Unit - Ohm', 'default': None},
             *get_docval(PatchClampSeries.__init__, 'resolution', 'conversion', 'timestamps', 'starting_time', 'rate',
-                        'comments', 'description', 'control', 'control_description', 'sweep_number', 'offset'),
+                        'comments', 'description', 'control', 'control_description', 'sweep_number', 'offset',
+                        'continuity'),
             {'name': 'unit', 'type': str, 'doc': "The base unit of measurement (must be 'amperes')",
              'default': 'amperes'},
              allow_positional=AllowPositional.WARNING,)
@@ -335,7 +338,7 @@ class VoltageClampStimulusSeries(PatchClampSeries):
     @docval(*get_docval(PatchClampSeries.__init__, 'name', 'data', 'electrode'),  # required
             *get_docval(PatchClampSeries.__init__, 'gain', 'stimulus_description', 'resolution', 'conversion', 
                         'timestamps', 'starting_time', 'rate', 'comments', 'description', 'control',
-                        'control_description', 'sweep_number', 'offset'),
+                        'control_description', 'sweep_number', 'offset', 'continuity'),
             {'name': 'unit', 'type': str, 'doc': "The base unit of measurement (must be 'volts')",
              'default': 'volts'},
              allow_positional=AllowPositional.WARNING,)

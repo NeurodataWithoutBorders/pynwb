@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Fixed
+- Fixed `continuity` being dropped without a message when reading a subclass of `TimeSeries`, e.g., `ElectricalSeries`. All subclasses now accept `continuity`. @AxelNoun [#2314](https://github.com/NeurodataWithoutBorders/pynwb/pull/2314)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed
