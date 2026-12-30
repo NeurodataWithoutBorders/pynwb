@@ -5,6 +5,18 @@ from .. import register_map
 from ..base import TimeSeries, ProcessingModule, Images
 
 
+def _get_external_dataset(container, owner, name, manager):
+    """Return the dataset of a field of a TimeSeries that belongs to another file than the container, or None.
+
+    The builder of such a TimeSeries is not known to the manager if the other file was opened with another manager. A
+    new builder would not have a parent, so a link to its datasets would have the wrong path.
+    """
+    if (owner.container_source is not None and owner.container_source != container.container_source
+            and manager.get_builder(owner) is None):
+        return owner.fields.get(name)
+    return None
+
+
 @register_map(ProcessingModule)
 class ModuleMap(NWBContainerMapper):
 
@@ -49,6 +61,9 @@ class TimeSeriesMap(NWBContainerMapper):
             while isinstance(curr, TimeSeries):
                 owner = curr
                 curr = owner.fields.get('timestamps')
+            external_dataset = _get_external_dataset(container, owner, 'timestamps', manager)
+            if external_dataset is not None:
+                return external_dataset  # the backend links or copies it
             ts_builder = manager.build(owner)
             tstamps_builder = ts_builder['timestamps']
             ret = LinkBuilder(tstamps_builder, 'timestamps')
@@ -82,6 +97,9 @@ class TimeSeriesMap(NWBContainerMapper):
             while isinstance(curr, TimeSeries):
                 owner = curr
                 curr = owner.fields.get('data')
+            external_dataset = _get_external_dataset(container, owner, 'data', manager)
+            if external_dataset is not None:
+                return external_dataset  # the backend links or copies it
             data_builder = manager.build(owner)
             ret = LinkBuilder(data_builder['data'], 'data')
         return ret
