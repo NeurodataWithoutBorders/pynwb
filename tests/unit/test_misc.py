@@ -173,6 +173,21 @@ class DecompositionSeriesConstructor(TestCase):
 
         self.assertIs(ds.source_channels, region)
 
+    def test_init_with_source_channels_wrong_name(self):
+        """A region with another name would be written under that name and ignored on read."""
+        self.make_electrode_table(self)
+        region = DynamicTableRegion(name='electrodes',
+                                    data=[0, 2],
+                                    description='the first and third electrodes',
+                                    table=self.table)
+        msg = "Field 'source_channels' on DecompositionSeries must be named 'source_channels'."
+        with self.assertRaisesWith(ValueError, msg):
+            DecompositionSeries(name='test_DS',
+                                data=np.random.randn(100, 2, 30),
+                                source_channels=region,
+                                rate=100.0,
+                                metric='amplitude')
+
 
 class IntervalSeriesConstructor(TestCase):
     def test_init(self):

@@ -427,7 +427,8 @@ class DecompositionSeries(TimeSeries):
     """
     __nwbfields__ = ('metric',
                      {'name': 'source_timeseries', 'child': False, 'doc': 'the input TimeSeries from this analysis'},
-                     {'name': 'source_channels', 'child': True, 'doc': 'the channels that provided the source data'},
+                     {'name': 'source_channels', 'required_name': 'source_channels', 'child': True,
+                      'doc': 'the channels that provided the source data'},
                      {'name': 'bands',
                       'doc': 'the bands that the signal is decomposed into', 'child': True})
 
