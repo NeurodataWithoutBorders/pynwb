@@ -9,6 +9,7 @@ from hdmf.backends.hdf5.h5_utils import H5DataIO
 
 from pynwb import get_manager, NWBFile, NWBHDF5IO, TimeSeries, validate as pynwb_validate
 from pynwb.testing import remove_test_file, TestCase
+from pynwb.testing.mock.file import mock_NWBFile
 
 
 class TestTimeSeriesModular(TestCase):
@@ -251,3 +252,42 @@ class TestTimeSeriesModularLinkViaTimeSeries(TestTimeSeriesModular):
         self.link_read_io = HDF5IO(self.link_filename, 'r', manager=get_manager())
         self.read_link_nwbfile = self.link_read_io.read()
         return self.getContainer(self.read_link_nwbfile)
+
+
+class TestTimeSeriesLinkToOtherDataset(TestCase):
+    """Test linking TimeSeries.data or TimeSeries.timestamps to a dataset that is not the same field of a TimeSeries."""
+
+    def setUp(self):
+        self.path = "test_time_series_link_to_other_dataset.nwb"
+
+    def tearDown(self):
+        remove_test_file(self.path)
+
+    def test_roundtrip(self):
+        cases = {
+            "timestamps to data": lambda f: dict(data=np.ones(4), unit="V", timestamps=f.acquisition["x"].data),
+            "data to timestamps": lambda f: dict(data=f.acquisition["x"].timestamps, unit="seconds", rate=1.0),
+            "timestamps to column": lambda f: dict(data=np.ones(4), unit="V", timestamps=f.trials["start_time"].data),
+            "data to column": lambda f: dict(data=f.trials["start_time"].data, unit="seconds", rate=1.0),
+        }
+        for name, get_kwargs in cases.items():
+            with self.subTest(name):
+                nwbfile = mock_NWBFile()
+                nwbfile.add_acquisition(TimeSeries(name="x", data=np.arange(4.0) * 10, unit="V",
+                                                   timestamps=[0.5, 1.5, 2.5, 3.5]))
+                for i in range(4):
+                    nwbfile.add_trial(start_time=i + 0.25, stop_time=i + 0.75)
+                with NWBHDF5IO(self.path, "w") as io:
+                    io.write(nwbfile)
+
+                field = name.split()[0]
+                with NWBHDF5IO(self.path, "a") as io:
+                    nwbfile = io.read()
+                    kwargs = get_kwargs(nwbfile)
+                    expected = kwargs[field][:]
+                    nwbfile.add_acquisition(TimeSeries(name="y", **kwargs))
+                    io.write(nwbfile)
+
+                with NWBHDF5IO(self.path, "r") as io:
+                    series = io.read().acquisition["y"]
+                    np.testing.assert_array_equal(getattr(series, field)[:], expected)
