@@ -3,7 +3,7 @@
 ## PyNWB 4.3.1 (Upcoming)
 
 ### Fixed
-- Fixed `DecompositionSeries.source_channels` being lost on read when the region was not named "source_channels", e.g., when it had the default name of `NWBFile.create_electrode_table_region`. `DecompositionSeries` now raises a `ValueError` for such a region, as `ElectricalSeries` does for `electrodes`. @AxelNoun [#XXXX](https://github.com/NeurodataWithoutBorders/pynwb/pull/XXXX)
+- Fixed `DecompositionSeries.source_channels` being lost on read when the region was not named "source_channels", e.g., when it had the default name of `NWBFile.create_electrode_table_region`. `DecompositionSeries` now raises a `ValueError` for such a region, as `ElectricalSeries` does for `electrodes`. @AxelNoun [#2313](https://github.com/NeurodataWithoutBorders/pynwb/pull/2313)
 
 ## PyNWB 4.3.0 (December 21, 2026)
 
