@@ -195,6 +195,7 @@ linkcheck_ignore = [
     r'https://app\.readthedocs\.org/projects/pynwb/.*',  # readthedocs blocks CI runner IPs (intermittent 403)
     r'https://nwb-users\.slack\.com/*',  # Slack returns 403 to unauthenticated requests
     r'https://ror\.org/.*',  # ror.org rate-limits CI runners (429)
+    r'https://orcid\.org/.*',  # orcid.org returns 403 to CI runners
 ]
 
 suppress_warnings = ["config.cache"]
