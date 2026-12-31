@@ -222,7 +222,7 @@ io.close()
 # HDF5 allows you to install additional filters and use these filters as plugins. Some of these filters may have
 # superior performance to the default *GZIP* when it comes to read speed, write speed, or compression ratio. You can
 # install several of the most popular filter plugins using the
-# `hdf5plugin library <http://www.silx.org/doc/hdf5plugin/latest/index.html>`_.
+# `hdf5plugin library <https://hdf5plugin.readthedocs.io/en/latest/index.html>`_.
 #
 # First, use ``pip`` to install hdf5plugin:
 #
@@ -252,7 +252,7 @@ test_ts = TimeSeries(
 
 ####################
 # See a list of supported compressors
-# `here <http://www.silx.org/doc/hdf5plugin/latest/usage.html#write-compressed-datasets>`_.
+# `here <https://hdf5plugin.readthedocs.io/en/latest/usage.html#write-compressed-datasets>`_.
 
 ####################
 # .. note::
