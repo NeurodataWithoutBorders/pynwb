@@ -1,4 +1,5 @@
 from bisect import bisect_left
+from math import ceil
 
 import numpy as np
 
@@ -51,6 +52,11 @@ class TimeIntervals(DynamicTable):
                 tags = [s.strip() for s in tags.split(",") if s.strip()]
             rkwargs['tags'] = tags
         if not (timeseries is None or (isinstance(timeseries, (tuple, list)) and len(timeseries) == 0)):
+            # Only an interval that has to be turned into a reference needs a sane order. Files in
+            # the wild contain trials that stop before they start, and those have no reference to
+            # compute, so they keep the behaviour they had before.
+            if stop_time < start_time:
+                raise ValueError("stop_time (%s) must not be earlier than start_time (%s)" % (stop_time, start_time))
             if isinstance(timeseries, TimeSeries):
                 timeseries = [timeseries]
             tmp = list()
@@ -60,6 +66,26 @@ class TimeIntervals(DynamicTable):
             timeseries = tmp
             rkwargs['timeseries'] = timeseries
         return super().add_row(**rkwargs)
+
+    @staticmethod
+    def __bisect_left_rate(time, starting_time, rate, num_samples):
+        """Index of the first sample at or after ``time`` for a TimeSeries with a regular rate.
+
+        The candidate comes from the product, and is then corrected against the sample times
+        themselves, ``starting_time + i / rate``. That correction is what makes it exact: the
+        product loses precision when ``starting_time`` is large, as it is when it holds a Unix
+        time, and no fixed tolerance covers both that case and the small one.
+        """
+        if rate == 0:
+            return 0
+        idx = max(int(ceil((time - starting_time) * rate)), 0)
+        if num_samples is not None:
+            idx = min(idx, num_samples)
+        while idx > 0 and (idx - 1) / rate + starting_time >= time:
+            idx -= 1
+        while (num_samples is None or idx < num_samples) and idx / rate + starting_time < time:
+            idx += 1
+        return idx
 
     def __calculate_idx_count(self, start_time, stop_time, ts_data):
         if isinstance(ts_data.timestamps, DataIO):
@@ -72,16 +98,31 @@ class TimeIntervals(DynamicTable):
             ts_starting_time = ts.starting_time
             ts_rate = ts.rate
         if ts_starting_time is not None and ts_rate is not None:
-            start_idx = int((start_time - ts_starting_time)*ts_rate)
-            stop_idx = int((stop_time - ts_starting_time)*ts_rate)
+            # Sample i sits at ts_starting_time + i/ts_rate. The first sample inside the interval is
+            # the first one at or after start_time, and the end is exclusive, which is what the
+            # timestamps branch below gets from bisect_left. Truncating the product instead would
+            # include a sample just before start_time (0.95 s at 10 Hz gives 9.5 -> 9) and drop one
+            # just before stop_time.
+            num_samples = ts_data.num_samples
+            start_idx = self.__bisect_left_rate(start_time, ts_starting_time, ts_rate, num_samples)
+            stop_idx = self.__bisect_left_rate(stop_time, ts_starting_time, ts_rate, num_samples)
         elif ts_timestamps is not None and len(ts_timestamps) > 0:
             timestamps = ts_timestamps
             start_idx = bisect_left(timestamps, start_time)
             stop_idx = bisect_left(timestamps, stop_time)
         else:
             raise ValueError("TimeSeries object must have timestamps or starting_time and rate")
-        count = stop_idx - start_idx
-        idx_start = start_idx
+        # An interval may reach outside the TimeSeries. The reference must still be valid for the data:
+        # TimeSeriesReference.isvalid() rejects a negative idx_start, a negative count, and
+        # idx_start + count > num_samples.
+        num_samples = ts_data.num_samples
+        start = max(0, start_idx)
+        stop = max(start, stop_idx)
+        if num_samples is not None:
+            start = min(start, num_samples)
+            stop = min(stop, num_samples)
+        count = stop - start
+        idx_start = min(start, max(0, num_samples - 1)) if num_samples is not None and num_samples > 0 else start
         return int(idx_start), int(count)
 
     def get_starting_time(self):

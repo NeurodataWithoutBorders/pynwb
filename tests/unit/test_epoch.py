@@ -146,6 +146,128 @@ class TimeIntervalsTest(TestCase):
         self.assertEqual(ts_ref.idx_start, 20)  # at t=2.0
         self.assertEqual(ts_ref.count, 20)      # from t=2.0 to t=4.0
 
+    def test_add_interval_stop_time_before_start_time_raises(self):
+        """An interval that ends before it starts cannot be turned into a reference"""
+        epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
+        with self.assertRaises(ValueError):
+            epochs.add_interval(start_time=2.0, stop_time=1.0, timeseries=ts)
+
+    def test_add_interval_without_timeseries_keeps_an_inverted_interval(self):
+        """Files in the wild contain trials that stop before they start; with no reference to
+        compute there is nothing to reject"""
+        epochs = TimeIntervals(name='test_epochs')
+        epochs.add_interval(start_time=2.0, stop_time=1.0)
+        self.assertEqual(len(epochs[:]), 1)
+
+    def test_add_interval_with_unix_starting_time_matches_timestamps(self):
+        """A starting_time that holds a Unix time loses precision in the product, so the index has
+        to be checked against the sample times themselves"""
+        starting_time = 1.7e9
+        rate = 177.0
+        num_samples = 1000
+        ts_rate = TimeSeries(
+            name='rate_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            starting_time=starting_time,
+            rate=rate
+        )
+        ts_timestamps = TimeSeries(
+            name='timestamps_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            timestamps=starting_time + np.arange(num_samples) / rate
+        )
+        for idx in (0, 1, 7, 500, 999):
+            start_time = starting_time + idx / rate
+            stop_time = start_time + 3 / rate
+            epochs = TimeIntervals(name='test_epochs')
+            epochs.add_interval(start_time=start_time, stop_time=stop_time,
+                                timeseries=[ts_rate, ts_timestamps])
+            rate_ref, timestamps_ref = epochs['timeseries'][0]
+            self.assertEqual((rate_ref.idx_start, rate_ref.count),
+                             (timestamps_ref.idx_start, timestamps_ref.count))
+            self.assertEqual((rate_ref.idx_start, rate_ref.count), (idx, min(3, num_samples - idx)))
+
+    def test_add_interval_on_a_sample_of_a_long_recording(self):
+        """A boundary that falls exactly on a sample must not pick the next one, even when the
+        index is large enough that the float64 spacing of the product exceeds a tiny epsilon"""
+        epochs = TimeIntervals(name='test_epochs')
+        num_samples = 26000000
+        ts = TimeSeries(
+            name='test_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            starting_time=0.0,
+            rate=1250.0
+        )
+        epochs.add_interval(start_time=20649.8048, stop_time=20650.8048, timeseries=ts)
+
+        ts_ref = epochs[0].loc[0]['timeseries'][0]
+        self.assertTrue(ts_ref.isvalid())
+        # 20649.8048 s at 1250 Hz is sample 25812256, which is where the timestamps layout puts it
+        self.assertEqual((ts_ref.idx_start, ts_ref.count), (25812256, 1250))
+
+    def test_add_interval_outside_timeseries_produces_valid_reference(self):
+        """Intervals outside the TimeSeries must not produce an out-of-range reference"""
+        epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
+        epochs.add_interval(start_time=-5.0, stop_time=-1.0, timeseries=ts)
+        epochs.add_interval(start_time=5.0, stop_time=50.0, timeseries=ts)
+
+        before_ref = epochs[:].loc[0]['timeseries'][0]
+        after_ref = epochs[:].loc[1]['timeseries'][0]
+        self.assertTrue(before_ref.isvalid())
+        self.assertTrue(after_ref.isvalid())
+        self.assertEqual((before_ref.idx_start, before_ref.count), (0, 0))
+        self.assertEqual((after_ref.idx_start, after_ref.count), (9, 0))
+
+    def test_add_interval_partially_outside_timeseries_is_clamped(self):
+        """A partially overlapping interval keeps only the samples that exist"""
+        epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
+        epochs.add_interval(start_time=-1.0, stop_time=0.3, timeseries=ts)
+
+        ts_ref = epochs[0].loc[0]['timeseries'][0]
+        self.assertEqual((ts_ref.idx_start, ts_ref.count), (0, 3))
+        self.assertTrue(ts_ref.isvalid())
+
+    def test_add_interval_starting_after_last_sample_is_empty(self):
+        """An interval that starts after the last sample selects nothing, whatever the time layout"""
+        epochs = TimeIntervals(name='test_epochs')
+        timeseries = (
+            TimeSeries(name='rate_ts', data=list(range(10)), unit='units', starting_time=0.0, rate=10.0),
+            TimeSeries(name='timestamps_ts', data=list(range(10)), unit='units',
+                       timestamps=[i / 10.0 for i in range(10)]),
+        )
+        for ts in timeseries:
+            epochs.add_interval(start_time=0.95, stop_time=1.5, timeseries=ts)
+
+        rows = epochs[:]
+        for row in range(len(timeseries)):
+            ts_ref = rows.loc[row]['timeseries'][0]
+            self.assertTrue(ts_ref.isvalid())
+            self.assertEqual((ts_ref.idx_start, ts_ref.count), (9, 0))
+
     def test_add_interval_multiple_timeseries(self):
         """Test adding interval with multiple TimeSeries"""
         epochs = TimeIntervals(name='test_epochs')
