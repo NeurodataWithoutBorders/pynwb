@@ -12,14 +12,6 @@ from .base import TimeSeries, TimeSeriesReferenceVectorData, TimeSeriesReference
 
 __all__ = ['TimeIntervals']
 
-# Tolerance, in samples, for deciding that a sample sits on an interval boundary. It has to be
-# larger than the spacing of a float64 at the magnitude of the index: at 1250 Hz and 20650 s the
-# product is around 2.6e7, where the spacing is 3.7e-9, so 1e-9 was lost in the rounding and the
-# sample before the boundary was picked. 1e-6 of a sample is far below any real sampling
-# resolution, and it stays above the spacing up to about 1e9 samples.
-_EPS = 1e-6
-
-
 @register_class('TimeIntervals', CORE_NAMESPACE)
 class TimeIntervals(DynamicTable):
     """
@@ -75,6 +67,26 @@ class TimeIntervals(DynamicTable):
             rkwargs['timeseries'] = timeseries
         return super().add_row(**rkwargs)
 
+    @staticmethod
+    def __bisect_left_rate(time, starting_time, rate, num_samples):
+        """Index of the first sample at or after ``time`` for a TimeSeries with a regular rate.
+
+        The candidate comes from the product, and is then corrected against the sample times
+        themselves, ``starting_time + i / rate``. That correction is what makes it exact: the
+        product loses precision when ``starting_time`` is large, as it is when it holds a Unix
+        time, and no fixed tolerance covers both that case and the small one.
+        """
+        if rate == 0:
+            return 0
+        idx = max(int(ceil((time - starting_time) * rate)), 0)
+        if num_samples is not None:
+            idx = min(idx, num_samples)
+        while idx > 0 and (idx - 1) / rate + starting_time >= time:
+            idx -= 1
+        while (num_samples is None or idx < num_samples) and idx / rate + starting_time < time:
+            idx += 1
+        return idx
+
     def __calculate_idx_count(self, start_time, stop_time, ts_data):
         if isinstance(ts_data.timestamps, DataIO):
             ts_timestamps = ts_data.timestamps.data
@@ -86,12 +98,14 @@ class TimeIntervals(DynamicTable):
             ts_starting_time = ts.starting_time
             ts_rate = ts.rate
         if ts_starting_time is not None and ts_rate is not None:
-            # Sample i sits at ts_starting_time + i/ts_rate. The first sample inside the interval is the
-            # first one at or after start_time, and the end is exclusive, which is what the timestamps
-            # branch below gets from bisect_left. Truncating the product instead would include a sample
-            # just before start_time (0.95 s at 10 Hz gives 9.5 -> 9) and drop one just before stop_time.
-            start_idx = ceil((start_time - ts_starting_time)*ts_rate - _EPS)
-            stop_idx = ceil((stop_time - ts_starting_time)*ts_rate - _EPS)
+            # Sample i sits at ts_starting_time + i/ts_rate. The first sample inside the interval is
+            # the first one at or after start_time, and the end is exclusive, which is what the
+            # timestamps branch below gets from bisect_left. Truncating the product instead would
+            # include a sample just before start_time (0.95 s at 10 Hz gives 9.5 -> 9) and drop one
+            # just before stop_time.
+            num_samples = ts_data.num_samples
+            start_idx = self.__bisect_left_rate(start_time, ts_starting_time, ts_rate, num_samples)
+            stop_idx = self.__bisect_left_rate(stop_time, ts_starting_time, ts_rate, num_samples)
         elif ts_timestamps is not None and len(ts_timestamps) > 0:
             timestamps = ts_timestamps
             start_idx = bisect_left(timestamps, start_time)

@@ -166,6 +166,36 @@ class TimeIntervalsTest(TestCase):
         epochs.add_interval(start_time=2.0, stop_time=1.0)
         self.assertEqual(len(epochs[:]), 1)
 
+    def test_add_interval_with_unix_starting_time_matches_timestamps(self):
+        """A starting_time that holds a Unix time loses precision in the product, so the index has
+        to be checked against the sample times themselves"""
+        starting_time = 1.7e9
+        rate = 177.0
+        num_samples = 1000
+        ts_rate = TimeSeries(
+            name='rate_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            starting_time=starting_time,
+            rate=rate
+        )
+        ts_timestamps = TimeSeries(
+            name='timestamps_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            timestamps=starting_time + np.arange(num_samples) / rate
+        )
+        for idx in (0, 1, 7, 500, 999):
+            start_time = starting_time + idx / rate
+            stop_time = start_time + 3 / rate
+            epochs = TimeIntervals(name='test_epochs')
+            epochs.add_interval(start_time=start_time, stop_time=stop_time,
+                                timeseries=[ts_rate, ts_timestamps])
+            rate_ref, timestamps_ref = epochs['timeseries'][0]
+            self.assertEqual((rate_ref.idx_start, rate_ref.count),
+                             (timestamps_ref.idx_start, timestamps_ref.count))
+            self.assertEqual((rate_ref.idx_start, rate_ref.count), (idx, min(3, num_samples - idx)))
+
     def test_add_interval_on_a_sample_of_a_long_recording(self):
         """A boundary that falls exactly on a sample must not pick the next one, even when the
         index is large enough that the float64 spacing of the product exceeds a tiny epsilon"""
