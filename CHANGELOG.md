@@ -1,5 +1,10 @@
 # PyNWB Changelog
 
+## PyNWB 4.3.1 (Upcoming)
+
+### Documentation and tutorial enhancements
+- Added a HERD tutorial example linking ragged trial tags to external terms and checking the underlying values after readback. @ttm [#2319](https://github.com/NeurodataWithoutBorders/pynwb/pull/2319)
+
 ## PyNWB 4.3.0 (December 21, 2026)
 
 ### Changed

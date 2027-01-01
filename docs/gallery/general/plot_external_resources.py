@@ -113,6 +113,29 @@ herd.add_ref(
 )
 
 ###############################################################################
+# Annotate a ragged trial column
+# ------------------------------
+# The first trial has one stimulus tag and the second has two. The ``tags`` column stores
+# three values (``sound``, ``sound``, ``light``) and two end offsets (1, 3).
+
+nwbfile.add_trial(start_time=0.0, stop_time=1.0, tags=["sound"])
+nwbfile.add_trial(start_time=2.0, stop_time=3.0, tags=["sound", "light"])
+
+###############################################################################
+# Map each distinct tag to a sensory modality in the SSTIM vocabulary. The same mapping
+# applies to both occurrences of ``sound``. Passing the table and the attribute name
+# attaches the references to the tag values.
+
+for tag, term in [("sound", "modalityAuditory"), ("light", "modalityVisual")]:
+    herd.add_ref(
+        container=nwbfile.trials,
+        attribute="tags",
+        key=tag,
+        entity_id=f"sstim.vocab:{term}",
+        entity_uri=f"https://w3id.org/sstim/vocab#{term}",
+    )
+
+###############################################################################
 # Inspect the HERD
 # ----------------
 # :py:meth:`~hdmf.common.resources.HERD.to_dataframe` flattens the interlinked tables into a single
@@ -171,6 +194,15 @@ read_herd.keys.to_dataframe()
 # the subject:
 
 read_herd.get_object_entities(container=read_nwbfile.subject)
+
+###############################################################################
+# To check which object was annotated, follow the trial index to its underlying values.
+# Querying this :py:class:`~hdmf.common.table.VectorData` directly returns both modalities.
+
+tag_values = read_nwbfile.trials["tags"].target
+tag_entities = read_herd.get_object_entities(container=tag_values)
+assert set(tag_entities["entity_id"]) == {"sstim.vocab:modalityAuditory", "sstim.vocab:modalityVisual"}
+tag_entities
 
 ###############################################################################
 # Close the file once you are done reading from it.
