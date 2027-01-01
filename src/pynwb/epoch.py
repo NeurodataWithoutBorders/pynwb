@@ -12,7 +12,12 @@ from .base import TimeSeries, TimeSeriesReferenceVectorData, TimeSeriesReference
 
 __all__ = ['TimeIntervals']
 
-_EPS = 1e-9
+# Tolerance, in samples, for deciding that a sample sits on an interval boundary. It has to be
+# larger than the spacing of a float64 at the magnitude of the index: at 1250 Hz and 20650 s the
+# product is around 2.6e7, where the spacing is 3.7e-9, so 1e-9 was lost in the rounding and the
+# sample before the boundary was picked. 1e-6 of a sample is far below any real sampling
+# resolution, and it stays above the spacing up to about 1e9 samples.
+_EPS = 1e-6
 
 
 @register_class('TimeIntervals', CORE_NAMESPACE)
@@ -49,14 +54,17 @@ class TimeIntervals(DynamicTable):
     def add_interval(self, **kwargs):
         tags, timeseries = popargs('tags', 'timeseries', kwargs)
         start_time, stop_time = getargs('start_time', 'stop_time', kwargs)
-        if stop_time < start_time:
-            raise ValueError("stop_time (%s) must not be earlier than start_time (%s)" % (stop_time, start_time))
         rkwargs = dict(kwargs)
         if tags is not None:
             if isinstance(tags, str):
                 tags = [s.strip() for s in tags.split(",") if s.strip()]
             rkwargs['tags'] = tags
         if not (timeseries is None or (isinstance(timeseries, (tuple, list)) and len(timeseries) == 0)):
+            # Only an interval that has to be turned into a reference needs a sane order. Files in
+            # the wild contain trials that stop before they start, and those have no reference to
+            # compute, so they keep the behaviour they had before.
+            if stop_time < start_time:
+                raise ValueError("stop_time (%s) must not be earlier than start_time (%s)" % (stop_time, start_time))
             if isinstance(timeseries, TimeSeries):
                 timeseries = [timeseries]
             tmp = list()

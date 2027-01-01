@@ -147,10 +147,43 @@ class TimeIntervalsTest(TestCase):
         self.assertEqual(ts_ref.count, 20)      # from t=2.0 to t=4.0
 
     def test_add_interval_stop_time_before_start_time_raises(self):
-        """An interval that ends before it starts must be rejected"""
+        """An interval that ends before it starts cannot be turned into a reference"""
         epochs = TimeIntervals(name='test_epochs')
+        ts = TimeSeries(
+            name='test_ts',
+            data=list(range(10)),
+            unit='units',
+            starting_time=0.0,
+            rate=10.0
+        )
         with self.assertRaises(ValueError):
-            epochs.add_interval(start_time=2.0, stop_time=1.0)
+            epochs.add_interval(start_time=2.0, stop_time=1.0, timeseries=ts)
+
+    def test_add_interval_without_timeseries_keeps_an_inverted_interval(self):
+        """Files in the wild contain trials that stop before they start; with no reference to
+        compute there is nothing to reject"""
+        epochs = TimeIntervals(name='test_epochs')
+        epochs.add_interval(start_time=2.0, stop_time=1.0)
+        self.assertEqual(len(epochs[:]), 1)
+
+    def test_add_interval_on_a_sample_of_a_long_recording(self):
+        """A boundary that falls exactly on a sample must not pick the next one, even when the
+        index is large enough that the float64 spacing of the product exceeds a tiny epsilon"""
+        epochs = TimeIntervals(name='test_epochs')
+        num_samples = 26000000
+        ts = TimeSeries(
+            name='test_ts',
+            data=np.zeros(num_samples, dtype=np.int8),
+            unit='units',
+            starting_time=0.0,
+            rate=1250.0
+        )
+        epochs.add_interval(start_time=20649.8048, stop_time=20650.8048, timeseries=ts)
+
+        ts_ref = epochs[0].loc[0]['timeseries'][0]
+        self.assertTrue(ts_ref.isvalid())
+        # 20649.8048 s at 1250 Hz is sample 25812256, which is where the timestamps layout puts it
+        self.assertEqual((ts_ref.idx_start, ts_ref.count), (25812256, 1250))
 
     def test_add_interval_outside_timeseries_produces_valid_reference(self):
         """Intervals outside the TimeSeries must not produce an out-of-range reference"""
